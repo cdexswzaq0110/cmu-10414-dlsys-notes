@@ -123,7 +123,7 @@
 | 生成模型 | Stanford CS236 |
 | 大型模型系統 | CMU 11-868（LLM Systems）、Berkeley CS294 等相關課程 |
 
-> 相關課程：本系列的姊妹專案 **CS224N 繁體中文共筆**，從 NLP 的角度涵蓋 Transformer、預訓練、後訓練與 LLM 推理。
+> 相關課程：本系列的姊妹專案 **CS224N 共筆**，從 NLP 的角度涵蓋 Transformer、預訓練、後訓練與 LLM 推理。
 
 ---
 

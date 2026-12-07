@@ -1,4 +1,4 @@
-# CMU 10-414/714：深度學習系統 — 繁體中文共筆
+# CMU 10-414/714：深度學習系統 — 共筆
 
 > **CMU 10-414/714: Deep Learning Systems: Algorithms and Implementation**
 > 原課程由 Tianqi Chen（陳天奇，TVM / XGBoost / MXNet 作者）與 Zico Kolter 開設，Fall 2026 由 Tim Dettmers 與 Tianqi Chen 授課。
