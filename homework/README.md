@@ -98,7 +98,7 @@
 - `Linear` 的 bias：初始化為 `(out_features, 1)` 的 kaiming 再 reshape 成 `(1, out_features)`（依題目說明），前向時 `broadcast_to`
 - **BatchNorm**：訓練用批次統計量並更新 running mean/var（用 `.data`，不要建立計算圖；注意 running var 用無偏或有偏估計依題目）；`eval` 模式用 running 統計量
 - **Dropout**：訓練時以 $1-p$ 保留並**除以 $1-p$**；eval 時恆等
-- `SGD` 的動量公式依題目：$u \leftarrow \beta u + (1-\beta)g$（與 PyTorch 的 $u\leftarrow\beta u + g$ 不同！）
+- `SGD` 的動量公式依題目： $u \leftarrow \beta u + (1-\beta)g$（與 PyTorch 的 $u\leftarrow\beta u + g$ 不同！）
 - `Adam`：bias correction 用的步數 $t$ 從 1 開始；weight decay 加到梯度上
 - 優化器更新要產生 `float32`；`grad` 為 `None` 的參數跳過
 - `DataLoader`：每次 `__iter__` 都重新 shuffle；批次切分用索引
@@ -143,7 +143,7 @@
 
 **常見陷阱**：
 - `Conv` 的權重初始化：fan_in $= C_{in}\times K\times K$、fan_out $= C_{out}\times K\times K$
-- `nn.Conv` 用 "same" padding（$K//2$），且輸入輸出是 NCHW，內部要轉 NHWC
+- `nn.Conv` 用 "same" padding（ $K//2$），且輸入輸出是 NCHW，內部要轉 NHWC
 - `Conv.gradient`：先用一維、單通道手推，再推廣；stride > 1 要 dilate out_grad；用數值梯度與 [`code/conv_im2col.py`](../code/conv_im2col.py) 的 col2im 結果比對
 - `Flip` 的梯度是 flip 自己；`Dilate` 與 `UnDilate` 互為梯度
 - `Stack` / `Split` 互為梯度，依賴 `TensorTuple`（第 9 章）

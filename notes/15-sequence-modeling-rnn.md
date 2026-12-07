@@ -15,7 +15,7 @@
 
 ## 1. 序列建模
 
-到目前為止的模型都假設樣本**獨立同分布**：$(x^{(i)}, y^{(i)})$ 之間沒有關係。但很多問題中，輸入/輸出是**序列**，彼此相依：
+到目前為止的模型都假設樣本**獨立同分布**： $(x^{(i)}, y^{(i)})$ 之間沒有關係。但很多問題中，輸入/輸出是**序列**，彼此相依：
 
 | 問題 | 輸入 | 輸出 |
 |---|---|---|
@@ -27,7 +27,7 @@
 
 一般形式：給定 $x_1, x_2, \dots, x_T$，預測 $y_1, y_2, \dots, y_T$，其中 $y_t$ 可以依賴 $x_1, \dots, x_t$（甚至整個序列）。
 
-**自迴歸（autoregressive）預測**：$y_t = x_{t+1}$，即用過去預測下一個元素——語言模型就是這種形式。
+**自迴歸（autoregressive）預測**： $y_t = x_{t+1}$，即用過去預測下一個元素——語言模型就是這種形式。
 
 ---
 
@@ -38,8 +38,8 @@
 RNN 維護一個**隱藏狀態** $h_t\in\mathbb{R}^d$，總結到目前為止看過的輸入：
 
 $$
-h_t = f\big(W_{hh}\,h_{t-1} + W_{hx}\,x_t + b_h\big), \qquad
-y_t = g\big(W_{yh}\,h_t + b_y\big)
+h_t = f\big(W_{hh}\thinspace h_{t-1} + W_{hx}\thinspace x_t + b_h\big), \qquad
+y_t = g\big(W_{yh}\thinspace h_t + b_y\big)
 $$
 
 - $f$：非線性激活（常用 $\tanh$ 或 ReLU）
@@ -47,7 +47,7 @@ $$
 - **所有時間步共享同一組參數** $W_{hh}, W_{hx}, b_h, W_{yh}, b_y$
 - $h_0$ 通常設為 0
 
-（Needle / PyTorch 以「列向量」寫法：$h_t = \tanh(x_t W_{ih} + b_{ih} + h_{t-1}W_{hh} + b_{hh})$，形狀 $x_t: (B, d_{in})$、$W_{ih}: (d_{in}, d_h)$。）
+（Needle / PyTorch 以「列向量」寫法： $h_t = \tanh(x_t W_{ih} + b_{ih} + h_{t-1}W_{hh} + b_{hh})$，形狀 $x_t: (B, d_{in})$、 $W_{ih}: (d_{in}, d_h)$。）
 
 ### 2.2 展開成計算圖
 
@@ -95,13 +95,13 @@ $$
 考慮 $\ell_T$ 對早期隱藏狀態 $h_k$ 的梯度：
 
 $$
-\frac{\partial h_T}{\partial h_k} = \prod_{t=k+1}^{T}\frac{\partial h_t}{\partial h_{t-1}} = \prod_{t=k+1}^{T}\text{diag}\big(f'(z_t)\big)\, W_{hh}
+\frac{\partial h_T}{\partial h_k} = \prod_{t=k+1}^{T}\frac{\partial h_t}{\partial h_{t-1}} = \prod_{t=k+1}^{T}\text{diag}\big(f'(z_t)\big)\thinspace W_{hh}
 $$
 
 這是 $T-k$ 個矩陣的乘積。粗略地說（忽略 $f'$），它像 $W_{hh}^{T-k}$：
 
-- $W_{hh}$ 的最大奇異值（或譜半徑）$> 1$ → 梯度**指數成長**（爆炸）
-- $< 1$ → 梯度**指數衰減**（消失）
+- $W_{hh}$ 的最大奇異值（或譜半徑） $\gt  1$ → 梯度**指數成長**（爆炸）
+- $\lt  1$ → 梯度**指數衰減**（消失）
 
 $\tanh$ 的導數 $\le 1$（飽和時接近 0），更加重消失。
 
@@ -121,7 +121,7 @@ $\tanh$ 的導數 $\le 1$（飽和時接近 0），更加重消失。
 
 | 問題 | 解法 |
 |---|---|
-| 梯度爆炸 | **梯度裁剪**：若 $\lVert g\rVert > \tau$，則 $g \leftarrow \tau\,g/\lVert g\rVert$ |
+| 梯度爆炸 | **梯度裁剪**：若 $\lVert g\rVert \gt  \tau$，則 $g \leftarrow \tau\thinspace g/\lVert g\rVert$ |
 | 梯度爆炸/消失 | 有界激活（tanh）、謹慎初始化（例如正交初始化 $W_{hh}$）|
 | 梯度消失 | **閘門架構**（LSTM / GRU）、殘差連接 |
 | 長序列記憶體 | 截斷 BPTT（第 16 章） |
@@ -150,9 +150,8 @@ if total_norm > max_norm:
 ### 4.2 方程式（Needle / PyTorch 的順序 i, f, g, o）
 
 $$
-\begin{bmatrix} i_t \\ f_t \\ g_t \\ o_t \end{bmatrix}
-=
-\begin{bmatrix} \sigma \\ \sigma \\ \tanh \\ \sigma \end{bmatrix}
+\begin{bmatrix} i_t \cr f_t \cr g_t \cr o_t \end{bmatrix}
+{}= \begin{bmatrix} \sigma \cr \sigma \cr \tanh \cr \sigma \end{bmatrix}
 \big( x_t W_{ih} + b_{ih} + h_{t-1}W_{hh} + b_{hh} \big)
 $$
 
@@ -168,10 +167,10 @@ $$
 |---|---|---|
 | $i_t$ | 輸入閘（input gate） | 寫入多少新資訊 |
 | $f_t$ | 遺忘閘（forget gate） | 保留多少舊記憶 |
-| $g_t$ | 候選值（cell gate） | 要寫入的新內容（$\tanh$，可正可負） |
+| $g_t$ | 候選值（cell gate） | 要寫入的新內容（ $\tanh$，可正可負） |
 | $o_t$ | 輸出閘（output gate） | 暴露多少記憶給 $h_t$ |
 
-**實作技巧**：$W_{ih}$ 形狀 `(input_size, 4·hidden_size)`、$W_{hh}$ 形狀 `(hidden_size, 4·hidden_size)`，一次矩陣乘法算出 4 個閘門的 pre-activation，再切成 4 份（Needle 中用 `split` 或 reshape 再取，HW4 中這需要 TensorTuple 機制，見第 9 章）。
+**實作技巧**： $W_{ih}$ 形狀 `(input_size, 4·hidden_size)`、 $W_{hh}$ 形狀 `(hidden_size, 4·hidden_size)`，一次矩陣乘法算出 4 個閘門的 pre-activation，再切成 4 份（Needle 中用 `split` 或 reshape 再取，HW4 中這需要 TensorTuple 機制，見第 9 章）。
 
 ### 4.3 為什麼 LSTM 緩解梯度消失？
 
@@ -189,9 +188,9 @@ $$
 
 $$
 \begin{aligned}
-r_t &= \sigma(x_tW_{ir} + h_{t-1}W_{hr} + b_r) &\text{（重置閘）}\\
-z_t &= \sigma(x_tW_{iz} + h_{t-1}W_{hz} + b_z) &\text{（更新閘）}\\
-n_t &= \tanh\big(x_tW_{in} + b_{in} + r_t\odot(h_{t-1}W_{hn} + b_{hn})\big)\\
+r_t &= \sigma(x_tW_{ir} + h_{t-1}W_{hr} + b_r) &\text{（重置閘）}\cr
+z_t &= \sigma(x_tW_{iz} + h_{t-1}W_{hz} + b_z) &\text{（更新閘）}\cr
+n_t &= \tanh\big(x_tW_{in} + b_{in} + r_t\odot(h_{t-1}W_{hn} + b_{hn})\big)\cr
 h_t &= (1 - z_t)\odot n_t + z_t\odot h_{t-1}
 \end{aligned}
 $$
@@ -214,7 +213,7 @@ Needle 的 `nn.RNN(input_size, hidden_size, num_layers)` / `nn.LSTM(...)` 回傳
 
 ### 5.2 雙向 RNN
 
-一個 RNN 從左到右、一個從右到左，把兩者的隱藏狀態串接：$h_t = [\overrightarrow{h}_t; \overleftarrow{h}_t]$。適用於能看到整個序列的任務（標註、編碼），**不能用於自迴歸生成**。
+一個 RNN 從左到右、一個從右到左，把兩者的隱藏狀態串接： $h_t = [\overrightarrow{h}_t; \overleftarrow{h}_t]$。適用於能看到整個序列的任務（標註、編碼），**不能用於自迴歸生成**。
 
 ### 5.3 序列到序列（seq2seq）
 
@@ -225,7 +224,7 @@ Needle 的 `nn.RNN(input_size, hidden_size, num_layers)` / `nn.LSTM(...)` 回傳
 
 ### 5.4 RNN 的根本限制
 
-1. **序列化計算**：$h_t$ 必須等 $h_{t-1}$ 算完，無法沿時間平行化 → 訓練慢、無法充分利用 GPU
+1. **序列化計算**： $h_t$ 必須等 $h_{t-1}$ 算完，無法沿時間平行化 → 訓練慢、無法充分利用 GPU
 2. 長距離依賴仍然困難（LSTM 只是緩解）
 3. 固定大小的隱藏狀態容量有限
 
@@ -235,17 +234,17 @@ Needle 的 `nn.RNN(input_size, hidden_size, num_layers)` / `nn.LSTM(...)` 回傳
 
 ## 重點整理
 
-- RNN：$h_t = f(W_{hh}h_{t-1} + W_{hx}x_t + b)$，參數跨時間共享
+- RNN： $h_t = f(W_{hh}h_{t-1} + W_{hx}x_t + b)$，參數跨時間共享
 - 展開後就是深層計算圖，BPTT 就是普通的反向模式 AD；共享參數的梯度相加
 - $\partial h_T/\partial h_k$ 是 $T-k$ 個 Jacobian 的乘積 → 梯度爆炸/消失
 - 梯度爆炸用裁剪；梯度消失用閘門（LSTM/GRU）
-- LSTM：$c_t = f_t\odot c_{t-1} + i_t\odot g_t$，加法路徑讓梯度直通
+- LSTM： $c_t = f_t\odot c_{t-1} + i_t\odot g_t$，加法路徑讓梯度直通
 - RNN 無法沿時間平行化，是被 Transformer 取代的主因
 
 ## 自我檢測
 
 1. 為什麼 RNN 的 BPTT 不需要修改自動微分框架？
-2. 若 $W_{hh}$ 是正交矩陣、激活是恆等函數，$\lVert\partial h_T/\partial h_k\rVert_2$ 是多少？
+2. 若 $W_{hh}$ 是正交矩陣、激活是恆等函數， $\lVert\partial h_T/\partial h_k\rVert_2$ 是多少？
 3. 寫出 LSTM 中 $\partial c_t/\partial c_{t-1}$ 的主要項，並解釋它為什麼有助於長距離梯度。
 4. 梯度裁剪會改變梯度的方向嗎？
 5. 為什麼雙向 RNN 不能用在語言模型的生成？

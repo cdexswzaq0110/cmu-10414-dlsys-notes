@@ -17,12 +17,12 @@
 
 $$
 \begin{aligned}
-z_{i+1} &= \sigma_i(W_i^\top z_i + b_i), \quad i = 1, \dots, L \\
+z_{i+1} &= \sigma_i(W_i^\top z_i + b_i), \quad i = 1, \dots, L \cr
 h_\theta(x) &= z_{L+1}, \quad z_1 = x
 \end{aligned}
 $$
 
-參數 $\theta = \{W_{1:L}, b_{1:L}\}$，$W_i\in\mathbb{R}^{n_i\times n_{i+1}}$、$b_i\in\mathbb{R}^{n_{i+1}}$。
+參數 $\theta = \lbrace W_{1:L}, b_{1:L}\rbrace$， $W_i\in\mathbb{R}^{n_i\times n_{i+1}}$、 $b_i\in\mathbb{R}^{n_{i+1}}$。
 
 ### 1.1 Batch 矩陣形式
 
@@ -55,7 +55,7 @@ $$
 \theta_{t+1} = \theta_t - \alpha\nabla_\theta f(\theta_t)
 $$
 
-**以二次函數為例**：$f(\theta) = \frac{1}{2}\theta^\top P\theta + q^\top\theta$，$P$ 正定。
+**以二次函數為例**： $f(\theta) = \frac{1}{2}\theta^\top P\theta + q^\top\theta$， $P$ 正定。
 
 - 學習率太小 → 收斂很慢
 - 學習率太大 → 在陡峭方向震盪甚至發散
@@ -69,11 +69,11 @@ $$
 \theta_{t+1} = \theta_t - \alpha\left(\nabla^2_\theta f(\theta_t)\right)^{-1}\nabla_\theta f(\theta_t)
 $$
 
-- 對二次函數，$\alpha = 1$ 時**一步就到最佳解**
+- 對二次函數， $\alpha = 1$ 時**一步就到最佳解**
 - 等價於在當前點用二階泰勒展開近似，然後跳到近似的最小值
 
 **為什麼深度學習不用？**
-1. Hessian 是 $n\times n$（$n$ = 參數數），百萬參數時有 $10^{12}$ 個元素，無法儲存與求逆
+1. Hessian 是 $n\times n$（ $n$ = 參數數），百萬參數時有 $10^{12}$ 個元素，無法儲存與求逆
 2. 非凸問題中 Hessian 可能不正定，Newton 方向可能錯誤
 3. 隨機（mini-batch）版本的 Newton 法效果不好
 
@@ -85,7 +85,7 @@ $$
 
 $$
 \begin{aligned}
-u_{t+1} &= \beta u_t + (1-\beta)\nabla_\theta f(\theta_t) \\
+u_{t+1} &= \beta u_t + (1-\beta)\nabla_\theta f(\theta_t) \cr
 \theta_{t+1} &= \theta_t - \alpha u_{t+1}
 \end{aligned}
 $$
@@ -96,10 +96,10 @@ $$
 
 > 注意：有些實作（PyTorch）用 $u_{t+1} = \beta u_t + \nabla f$（沒有 $1-\beta$），只差一個縮放，等價於調整學習率。**HW2 使用 $(1-\beta)$ 的版本。**
 
-**無偏動量（Unbiasing）**：$u_0 = 0$ 時，前幾步的 $u_t$ 偏小。修正：
+**無偏動量（Unbiasing）**： $u_0 = 0$ 時，前幾步的 $u_t$ 偏小。修正：
 
 $$
-\theta_{t+1} = \theta_t - \frac{\alpha\, u_{t+1}}{1 - \beta^{t+1}}
+\theta_{t+1} = \theta_t - \frac{\alpha\thinspace u_{t+1}}{1 - \beta^{t+1}}
 $$
 
 ### 2.4 Nesterov 動量
@@ -108,7 +108,7 @@ $$
 
 $$
 \begin{aligned}
-u_{t+1} &= \beta u_t + (1-\beta)\nabla_\theta f(\theta_t - \alpha u_t) \\
+u_{t+1} &= \beta u_t + (1-\beta)\nabla_\theta f(\theta_t - \alpha u_t) \cr
 \theta_{t+1} &= \theta_t - \alpha u_{t+1}
 \end{aligned}
 $$
@@ -121,14 +121,14 @@ $$
 
 $$
 \begin{aligned}
-u_{t+1} &= \beta_1 u_t + (1-\beta_1)\nabla_\theta f(\theta_t) & \text{（一階動量）}\\
-v_{t+1} &= \beta_2 v_t + (1-\beta_2)\left(\nabla_\theta f(\theta_t)\right)^2 & \text{（二階動量，逐元素平方）}\\
-\hat{u}_{t+1} &= u_{t+1}/(1-\beta_1^{t+1}), \quad \hat{v}_{t+1} = v_{t+1}/(1-\beta_2^{t+1}) & \text{（偏差修正）}\\
-\theta_{t+1} &= \theta_t - \alpha\,\hat{u}_{t+1}/(\sqrt{\hat{v}_{t+1}} + \epsilon)
+u_{t+1} &= \beta_1 u_t + (1-\beta_1)\nabla_\theta f(\theta_t) & \text{（一階動量）}\cr
+v_{t+1} &= \beta_2 v_t + (1-\beta_2)\left(\nabla_\theta f(\theta_t)\right)^2 & \text{（二階動量，逐元素平方）}\cr
+\hat{u}_{t+1} &= u_{t+1}/(1-\beta_1^{t+1}), \quad \hat{v}_{t+1} = v_{t+1}/(1-\beta_2^{t+1}) & \text{（偏差修正）}\cr
+\theta_{t+1} &= \theta_t - \alpha\thinspace\hat{u}_{t+1}/(\sqrt{\hat{v}_{t+1}} + \epsilon)
 \end{aligned}
 $$
 
-- 預設 $\beta_1 = 0.9$、$\beta_2 = 0.999$、$\epsilon = 10^{-8}$
+- 預設 $\beta_1 = 0.9$、 $\beta_2 = 0.999$、 $\epsilon = 10^{-8}$
 - 對梯度尺度不敏感（大致等於每步移動 $\alpha$ 的量級）
 - **Weight decay 的兩種寫法**：
   - L2 正則化：把 $\lambda\theta$ 加進梯度再做 Adam（HW2 的作法：`grad = p.grad.data + wd * p.data`）
@@ -168,20 +168,20 @@ $W_i \sim \mathcal{N}(0, \sigma^2 I)$。實驗：50 層、每層 100 個單元�
 
 ### 3.3 推導：Kaiming（He）初始化
 
-考慮 $z_{i+1} = \text{ReLU}(W_i^\top z_i)$，$z_i \in\mathbb{R}^n$，$W_i$ 的元素 i.i.d. $\mathcal{N}(0, \sigma^2)$，與 $z_i$ 獨立。
+考慮 $z_{i+1} = \text{ReLU}(W_i^\top z_i)$， $z_i \in\mathbb{R}^n$， $W_i$ 的元素 i.i.d. $\mathcal{N}(0, \sigma^2)$，與 $z_i$ 獨立。
 
 **Step 1：線性部分**。令 $a = W_i^\top z_i$，每個分量 $a_j = \sum_{k=1}^n W_{kj}z_k$：
 
 $$
-\mathbb{E}[a_j] = 0, \qquad \mathbb{E}[a_j^2] = \sum_{k=1}^{n}\mathbb{E}[W_{kj}^2]\,\mathbb{E}[z_k^2] = n\sigma^2\,\mathbb{E}[z_k^2]
+\mathbb{E}[a_j] = 0, \qquad \mathbb{E}[a_j^2] = \sum_{k=1}^{n}\mathbb{E}[W_{kj}^2]\thinspace\mathbb{E}[z_k^2] = n\sigma^2\thinspace\mathbb{E}[z_k^2]
 $$
 
 （交叉項因 $W$ 獨立且平均 0 而消失。）
 
-**Step 2：ReLU**。$a_j$ 對稱分布於 0，ReLU 把一半設為 0：
+**Step 2：ReLU**。 $a_j$ 對稱分布於 0，ReLU 把一半設為 0：
 
 $$
-\mathbb{E}[\text{ReLU}(a_j)^2] = \frac{1}{2}\mathbb{E}[a_j^2] = \frac{1}{2}n\sigma^2\,\mathbb{E}[z_k^2]
+\mathbb{E}[\text{ReLU}(a_j)^2] = \frac{1}{2}\mathbb{E}[a_j^2] = \frac{1}{2}n\sigma^2\thinspace\mathbb{E}[z_k^2]
 $$
 
 **Step 3：保持二階矩不變**。要 $\mathbb{E}[z_{i+1}^2] = \mathbb{E}[z_i^2]$：
@@ -205,7 +205,7 @@ $$
 
 ### 3.5 權重在訓練中「動得很少」
 
-一個令人驚訝的觀察：對於夠寬的網路，訓練前後權重的**相對變化很小**（$\|W_{\text{final}} - W_{\text{init}}\|/\|W_{\text{init}}\|$ 很小）。
+一個令人驚訝的觀察：對於夠寬的網路，訓練前後權重的**相對變化很小**（ $\Vert W_{\text{final}} - W_{\text{init}}\Vert/\Vert W_{\text{init}}\Vert$ 很小）。
 - 這表示**初始化決定了最佳化從哪裡開始，也大幅影響最後停在哪裡**
 - 理論上與 Neural Tangent Kernel（NTK）的「lazy training」相關
 - 因此初始化不只是「讓訓練能開始」，而是對最終模型有實質影響
@@ -215,7 +215,7 @@ $$
 ## 4. 學習率排程
 
 - **Step decay**：每隔幾個 epoch 乘以 0.1
-- **Cosine decay**：$\alpha_t = \alpha_{\min} + \frac{1}{2}(\alpha_{\max}-\alpha_{\min})(1 + \cos(\pi t/T))$
+- **Cosine decay**： $\alpha_t = \alpha_{\min} + \frac{1}{2}(\alpha_{\max}-\alpha_{\min})(1 + \cos(\pi t/T))$
 - **Warmup**：前幾百到幾千步從 0 線性增加到 $\alpha_{\max}$（Adam + Transformer 幾乎必備：一開始 $v_t$ 估計不準，步伐可能太大）
 - **One-cycle / linear decay**
 
@@ -256,16 +256,16 @@ HW2 的檢查重點：
 2. 若激活函數是恆等函數（線性網路），保持變異數不變的 $\sigma^2$ 是多少？
 3. Kaiming uniform 的 bound 為什麼是 $\sqrt{6/\text{fan\_in}}$（gain=√2 時）？
 4. Adam 的偏差修正解決了什麼問題？若不修正，前幾步會怎樣？
-5. 二次函數 $f(\theta) = \frac{1}{2}\theta^\top P\theta$，$P = \text{diag}(100, 1)$，梯度下降的學習率上限大約是多少？
+5. 二次函數 $f(\theta) = \frac{1}{2}\theta^\top P\theta$， $P = \text{diag}(100, 1)$，梯度下降的學習率上限大約是多少？
 
 <details>
 <summary>參考答案</summary>
 
 1. 所有神經元的輸出與梯度完全相同，更新後仍相同，等價於只有一個神經元（ReLU 時甚至梯度全為 0）。
-2. 沒有 ReLU 砍掉一半，$n\sigma^2 = 1 \Rightarrow \sigma^2 = 1/n$。
+2. 沒有 ReLU 砍掉一半， $n\sigma^2 = 1 \Rightarrow \sigma^2 = 1/n$。
 3. $\text{bound} = \sqrt{2}\cdot\sqrt{3/\text{fan\_in}} = \sqrt{6/\text{fan\_in}}$；均勻分布變異數 $\text{bound}^2/3 = 2/\text{fan\_in}$，與 Kaiming normal 相同。
-4. $u_0 = v_0 = 0$ 使前幾步的動量估計偏向 0。不修正時，$v$ 偏小會讓 $\hat{u}/\sqrt{v}$ 的比例失真（兩者偏差程度不同，$\beta_2$ 更接近 1 使 $v$ 偏差更嚴重），可能導致初期步伐過大。
-5. 更新 $\theta \leftarrow (I - \alpha P)\theta$，收斂需 $|1 - \alpha\lambda_i| < 1$，即 $\alpha < 2/\lambda_{\max} = 0.02$；此時平坦方向每步只縮小 $1 - 0.02 = 0.98$，收斂很慢。
+4. $u_0 = v_0 = 0$ 使前幾步的動量估計偏向 0。不修正時， $v$ 偏小會讓 $\hat{u}/\sqrt{v}$ 的比例失真（兩者偏差程度不同， $\beta_2$ 更接近 1 使 $v$ 偏差更嚴重），可能導致初期步伐過大。
+5. 更新 $\theta \leftarrow (I - \alpha P)\theta$，收斂需 $|1 - \alpha\lambda_i| \lt  1$，即 $\alpha \lt  2/\lambda_{\max} = 0.02$；此時平坦方向每步只縮小 $1 - 0.02 = 0.98$，收斂很慢。
 
 </details>
 

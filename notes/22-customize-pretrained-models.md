@@ -71,7 +71,7 @@
 在每個 Transformer 子層後插入瓶頸 MLP：
 
 $$
-h \leftarrow h + W_{up}\,\sigma(W_{down}\,h), \quad W_{down}\in\mathbb{R}^{r\times d},\; W_{up}\in\mathbb{R}^{d\times r},\; r\ll d
+h \leftarrow h + W_{up}\thinspace\sigma(W_{down}\thinspace h), \quad W_{down}\in\mathbb{R}^{r\times d},\  W_{up}\in\mathbb{R}^{d\times r},\  r\ll d
 $$
 
 缺點：推論時多了串聯的層 → 延遲增加（特別是 batch size 小時）。
@@ -92,12 +92,12 @@ $$
 假設微調造成的權重變化 $\Delta W$ 是**低秩**的：
 
 $$
-W' = W_0 + \Delta W = W_0 + \frac{\alpha}{r}BA, \qquad B\in\mathbb{R}^{d_{out}\times r},\; A\in\mathbb{R}^{r\times d_{in}},\; r\ll\min(d_{in}, d_{out})
+W' = W_0 + \Delta W = W_0 + \frac{\alpha}{r}BA, \qquad B\in\mathbb{R}^{d_{out}\times r},\  A\in\mathbb{R}^{r\times d_{in}},\  r\ll\min(d_{in}, d_{out})
 $$
 
 - $W_0$ **凍結**
-- 只訓練 $A$、$B$
-- 初始化：$A$ 隨機（高斯/Kaiming），$B = 0$ → 訓練開始時 $\Delta W = 0$，模型等於原模型
+- 只訓練 $A$、 $B$
+- 初始化： $A$ 隨機（高斯/Kaiming）， $B = 0$ → 訓練開始時 $\Delta W = 0$，模型等於原模型
 - $\alpha/r$ 是縮放係數，讓改變 $r$ 時不必重調學習率
 
 ### 5.2 前向傳播
@@ -106,7 +106,7 @@ $$
 h = W_0x + \frac{\alpha}{r}B(Ax)
 $$
 
-先算 $Ax$（$r$ 維），再乘 $B$——**不需要**實體化 $d_{out}\times d_{in}$ 的 $BA$。
+先算 $Ax$（ $r$ 維），再乘 $B$——**不需要**實體化 $d_{out}\times d_{in}$ 的 $BA$。
 
 ```python
 class LoRALinear(Module):
@@ -122,10 +122,10 @@ class LoRALinear(Module):
 ### 5.3 參數量
 
 一個 $d\times d$ 的矩陣：
-- 全參數：$d^2$
-- LoRA：$2rd$
+- 全參數： $d^2$
+- LoRA： $2rd$
 
-$d = 4096$、$r = 8$：$d^2\approx1678$ 萬 vs $2rd = 65536$，**約 0.39%**。
+$d = 4096$、 $r = 8$： $d^2\approx1678$ 萬 vs $2rd = 65536$，**約 0.39%**。
 
 ### 5.4 權重合併（推論零額外成本）
 
@@ -139,7 +139,7 @@ $$
 
 ### 5.5 為什麼低秩就夠？
 
-- 實驗觀察：大模型的**內在維度（intrinsic dimension）**很低——在一個很小的隨機子空間內優化就能達到接近全參數微調的效果
+- 實驗觀察：大模型的**內在維度**（intrinsic dimension）很低——在一個很小的隨機子空間內優化就能達到接近全參數微調的效果
 - 預訓練模型已經學到通用表示，任務適配只需要「小幅調整」
 
 ---
@@ -197,7 +197,7 @@ $$
 4. 只訓練 bf16 的 LoRA 參數，梯度穿過（凍結的）量化權重
 5. **分頁優化器**：優化器狀態在 GPU 記憶體不足時移到 CPU
 
-記憶體：$\Psi$ 個參數 × 約 0.5 byte（4-bit）+ LoRA 參數與其優化器狀態（很小）+ 激活值。
+記憶體： $\Psi$ 個參數 × 約 0.5 byte（4-bit）+ LoRA 參數與其優化器狀態（很小）+ 激活值。
 
 ---
 
@@ -206,10 +206,10 @@ $$
 用大模型（teacher）的輸出訓練小模型（student）：
 
 $$
-\mathcal{L} = (1-\lambda)\,\text{CE}(y, p_s) + \lambda\,T^2\,\text{KL}\big(p_t^{(T)}\,\|\,p_s^{(T)}\big)
+\mathcal{L} = (1-\lambda)\thinspace\text{CE}(y, p_s) + \lambda\thinspace T^2\thinspace\text{KL}\big(p_t^{(T)}\thinspace\Vert\thinspace p_s^{(T)}\big)
 $$
 
-- $p^{(T)} = \text{softmax}(z/T)$：溫度 $T > 1$ 讓分佈更平滑，暴露「暗知識」（哪些錯誤答案比較接近）
+- $p^{(T)} = \text{softmax}(z/T)$：溫度 $T \gt  1$ 讓分佈更平滑，暴露「暗知識」（哪些錯誤答案比較接近）
 - $T^2$ 補償溫度造成的梯度縮放
 - LLM 時代的變體：用 teacher 產生的資料做 SFT（序列級蒸餾）
 
@@ -218,8 +218,8 @@ $$
 ## 重點整理
 
 - 凍結的參數不需要梯度與優化器狀態——PEFT 節省記憶體的根源；但激活值仍需保留
-- LoRA：$W = W_0 + \frac{\alpha}{r}BA$，$B$ 初始為 0；參數量 $2rd$ vs $d^2$；訓練後可合併，推論零成本
-- 量化：$q = \text{round}(x/s)$（+ zero point）；group-wise 精度最佳；離群值是 LLM 量化的難點
+- LoRA： $W = W_0 + \frac{\alpha}{r}BA$， $B$ 初始為 0；參數量 $2rd$ vs $d^2$；訓練後可合併，推論零成本
+- 量化： $q = \text{round}(x/s)$（+ zero point）；group-wise 精度最佳；離群值是 LLM 量化的難點
 - LLM 生成受記憶體頻寬限制，權重量化直接帶來加速
 - QLoRA：4-bit NF4 基礎模型 + bf16 LoRA；蒸餾：用 teacher 的軟標籤訓練 student
 
@@ -227,17 +227,17 @@ $$
 
 1. 為什麼凍結大部分參數不能減少激活值記憶體？
 2. LoRA 中為什麼把 $B$ 初始化為 0 而不是 $A$？兩個都初始化為 0 可以嗎？
-3. $d_{in} = d_{out} = 4096$、$r = 16$，LoRA 的參數量是全參數的幾 %？
-4. 對 `[-0.5, 0.1, 0.2, 2.0]` 做 int8 對稱量化（absmax），scale 是多少？量化後再解量化，$0.1$ 變成多少？
+3. $d_{in} = d_{out} = 4096$、 $r = 16$，LoRA 的參數量是全參數的幾 %？
+4. 對 `[-0.5, 0.1, 0.2, 2.0]` 做 int8 對稱量化（absmax），scale 是多少？量化後再解量化， $0.1$ 變成多少？
 5. 為什麼 batch size 1 的 LLM 生成適合只量化權重（W4A16），而不一定需要量化激活值？
 
 <details>
 <summary>參考答案</summary>
 
 1. 反向傳播要計算前面（較淺）層的梯度時，梯度必須穿過後面凍結的層，這需要那些層的激活值（例如矩陣乘法的輸入、非線性的遮罩）。只有當所有可訓練參數都在網路最後端時，前面的激活值才可以丟。
-2. $B = 0$ 讓 $\Delta W = BA = 0$，訓練開始時模型與原模型相同。令 $g = \partial\ell/\partial h$（$h$ 為 LoRA 分支輸出），則 $\partial\ell/\partial A = B^\top g\,x^\top$、$\partial\ell/\partial B = g\,(Ax)^\top$。若 $A, B$ 都是 0，兩者都是 0——梯度永遠為 0，學不動。只要其中一個非零即可。
-3. $2rd/d^2 = 2\cdot16/4096 = 0.78\%$。
-4. $s = 2.0/127\approx0.015748$；$0.1/s\approx6.35\to6$；解量化 $6s\approx0.0945$。
+2. $B = 0$ 讓 $\Delta W = BA = 0$，訓練開始時模型與原模型相同。令 $g = \partial\ell/\partial h$（ $h$ 為 LoRA 分支輸出），則 $\partial\ell/\partial A = B^\top g\thinspace x^\top$、 $\partial\ell/\partial B = g\thinspace(Ax)^\top$。若 $A, B$ 都是 0，兩者都是 0——梯度永遠為 0，學不動。只要其中一個非零即可。
+3. $2rd/d^2 = 2\cdot16/4096 = 0.78$%。
+4. $s = 2.0/127\approx0.015748$； $0.1/s\approx6.35\to6$；解量化 $6s\approx0.0945$。
 5. batch 1 時矩陣乘法退化成矩陣-向量乘法，瓶頸是**讀取權重**的記憶體頻寬；激活值只是一個向量，讀取量相對很小。量化權重就能大幅減少記憶體流量，而保持激活值為 fp16 可以避免激活值離群值造成的精度損失。
 
 </details>

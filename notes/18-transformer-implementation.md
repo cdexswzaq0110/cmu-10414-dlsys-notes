@@ -182,7 +182,7 @@ $$
 
 **觀察**：因果遮罩下，舊位置的 $K, V$ 不會因為新 token 而改變。所以：
 - 把每一層所有過去位置的 $K, V$ **快取**起來
-- 新的一步只計算新 token 的 $q, k, v$（$O(d^2)$），與快取的 $K, V$ 做注意力（$O(td)$）
+- 新的一步只計算新 token 的 $q, k, v$（ $O(d^2)$），與快取的 $K, V$ 做注意力（ $O(td)$）
 
 $$
 \text{第 } t \text{ 步成本} \approx O(d^2 + td)
@@ -195,7 +195,7 @@ $$
 ## 7. 注意力的記憶體瓶頸與 FlashAttention
 
 標準實作會**實體化** $T\times T$ 的注意力矩陣（每個 head）：
-- $T = 8192$、32 個 head、fp16：$8192^2 \times 32\times2$ bytes ≈ **4 GB**（單一樣本、單層）
+- $T = 8192$、32 個 head、fp16： $8192^2 \times 32\times2$ bytes ≈ **4 GB**（單一樣本、單層）
 - 而且 softmax 是記憶體頻寬受限的運算：寫出 $S$、讀回做 softmax、寫出 $P$、讀回乘 $V$
 
 **FlashAttention 的想法**（第 12 章的分塊 + 融合）：
@@ -211,7 +211,7 @@ $$
 $$
 m' = \max(m, \max s^{(new)}), \quad
 \ell' = e^{m - m'}\ell + \sum e^{s^{(new)} - m'}, \quad
-o' = \frac{e^{m-m'}\ell\, o + \sum_j e^{s_j^{(new)} - m'} v_j}{\ell'}
+o' = \frac{e^{m-m'}\ell\thinspace o + \sum_j e^{s_j^{(new)} - m'} v_j}{\ell'}
 $$
 
 ---
@@ -230,7 +230,7 @@ $$
 1. 為什麼 `X @ W_KQV` 可以直接作用在形狀 `(B, T, d)` 的 `X` 上？
 2. 多頭注意力中，注意力矩陣的形狀是什麼？縮放因子是多少？
 3. 為什麼在 Needle 中 `swapaxes` 之後必須 compact 才能 reshape？
-4. 一個 32 層、$d = 4096$ 的模型，fp16，上下文 4096 個 token，單一序列的 KV cache 有多大？
+4. 一個 32 層、 $d = 4096$ 的模型，fp16，上下文 4096 個 token，單一序列的 KV cache 有多大？
 5. FlashAttention 減少的是 FLOPs 還是記憶體存取？為什麼這樣就能變快？
 
 <details>

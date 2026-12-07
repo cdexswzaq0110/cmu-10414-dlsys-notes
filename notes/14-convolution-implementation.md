@@ -31,7 +31,7 @@ $$
 H' = \left\lfloor\frac{H + 2P - K}{S}\right\rfloor + 1
 $$
 
-本章先討論 $P = 0, S = 1$ 的情況，$H' = H - K + 1$。
+本章先討論 $P = 0, S = 1$ 的情況， $H' = H - K + 1$。
 
 ---
 
@@ -66,9 +66,11 @@ def conv_naive(Z, W):
 ## 3. 版本二：對 kernel 位置迴圈，每次做一次矩陣乘法 ⭐
 
 觀察：固定 kernel 位置 $(i, j)$，
+
 $$
 \text{out}[n, y, x, :] \mathrel{+}= Z[n, y+i, x+j, :] \cdot W[i, j, :, :]
 $$
+
 右邊對所有 $(n, y, x)$ 而言，就是把 `Z` 的一個**平移後的切片** `(N, H', W', C_in)` 乘上 `(C_in, C_out)` 的矩陣。
 
 ```python
@@ -97,7 +99,7 @@ def conv_matmul(Z, W):
 把每個輸出位置 $(n, y, x)$ 需要的 $K\times K\times C_{in}$ 個輸入值「攤平成一列」，組成矩陣：
 
 $$
-\underbrace{\hat Z}_{(N H' W') \times (K K C_{in})} \;\cdot\; \underbrace{\hat W}_{(K K C_{in}) \times C_{out}} = \underbrace{\text{out}}_{(N H' W')\times C_{out}}
+\underbrace{\hat Z}_{(N H' W') \times (K K C_{in})} \ \cdot\  \underbrace{\hat W}_{(K K C_{in}) \times C_{out}} = \underbrace{\text{out}}_{(N H' W')\times C_{out}}
 $$
 
 $\hat W$ 就是 `W.reshape(K*K*C_in, C_out)`。關鍵是如何建出 $\hat Z$。
@@ -107,12 +109,12 @@ $\hat W$ 就是 `W.reshape(K*K*C_in, C_out)`。關鍵是如何建出 $\hat Z$。
 輸入 $z = [a, b, c, d, e]$（長度 5），kernel 長度 3：
 
 $$
-\hat z = \begin{bmatrix} a & b & c\\ b & c & d\\ c & d & e\end{bmatrix}
+\hat z = \begin{bmatrix} a & b & c\cr b & c & d\cr c & d & e\end{bmatrix}
 $$
 
 每一列是一個滑動窗口。注意：**$\hat z$ 中相鄰的列在原陣列中只相差 1 個元素，同一列中相鄰的元素也只相差 1 個元素**。
 
-所以 $\hat z$ 可以用 strides `(1, 1)`、shape `(3, 3)` 從原陣列**直接檢視（不複製）**得到！
+所以 $\hat z$ 可以用 strides `(1, 1)`、shape `(3, 3)` 從原陣列**直接檢視**（不複製）得到！
 
 ```python
 z = np.arange(5.)
@@ -127,8 +129,8 @@ np.lib.stride_tricks.as_strided(z, shape=(3, 3), strides=(8, 8))   # float64 一
 設 `Z` 緊湊、shape `(N, H, W, C_in)`、strides（元素數）`(Ns, Hs, Ws, Cs)`。我們要的 6 維檢視：
 
 $$
-\text{shape} = (N,\; H',\; W',\; K,\; K,\; C_{in}), \qquad
-\text{strides} = (Ns,\; Hs,\; Ws,\; Hs,\; Ws,\; Cs)
+\text{shape} = (N,\  H',\  W',\  K,\  K,\  C_{in}), \qquad
+\text{strides} = (Ns,\  Hs,\  Ws,\  Hs,\  Ws,\  Cs)
 $$
 
 逐維解讀：
@@ -142,7 +144,7 @@ $$
 | 4 | kernel 內的行偏移 $j$ | 也是往右一行 = `Ws` |
 | 5 | 輸入通道 $c_i$ | `Cs` |
 
-驗證：元素 $(n, y, x, i, j, c)$ 的位址 = $n\,Ns + (y+i)\,Hs + (x+j)\,Ws + c\,Cs$，正好是 $Z[n, y+i, x+j, c]$ ✅
+驗證：元素 $(n, y, x, i, j, c)$ 的位址 = $n\thinspace Ns + (y+i)\thinspace Hs + (x+j)\thinspace Ws + c\thinspace Cs$，正好是 $Z[n, y+i, x+j, c]$ ✅
 
 ```python
 def conv_im2col(Z, W):
@@ -166,7 +168,7 @@ $$
 N \cdot H' \cdot W' \cdot K^2 \cdot C_{in} \approx K^2 \times \text{原輸入大小}
 $$
 
-個元素。$3\times3$ kernel 就是 **9 倍**記憶體。
+個元素。 $3\times3$ kernel 就是 **9 倍**記憶體。
 
 | 方法 | 額外記憶體 | 矩陣乘法次數 | 適用 |
 |---|---|---|---|
@@ -202,7 +204,7 @@ Z_pad = np.pad(Z, ((0, 0), (P, P), (P, P), (0, 0)))
 stride $S$ 時，輸出列 $y$ 對應輸入列 $S\cdot y$。在 im2col 檢視中，只要把**第 1、2 維（輸出位置）的 stride 乘上 $S$**：
 
 $$
-\text{strides} = (Ns,\; S\cdot Hs,\; S\cdot Ws,\; Hs,\; Ws,\; Cs), \quad
+\text{strides} = (Ns,\  S\cdot Hs,\  S\cdot Ws,\  Hs,\  Ws,\  Cs), \quad
 H' = \left\lfloor\frac{H - K}{S}\right\rfloor + 1
 $$
 
@@ -214,15 +216,15 @@ kernel 內的偏移（第 3、4 維）仍然是 1 步，因為 kernel 內部是�
 
 第 11 章推導過（一維為例）：若 $\text{out} = \text{conv}(z, w)$，則
 
-- **對輸入的梯度**：把 $\bar{\text{out}}$ 補零後，與**翻轉（flip）** 的 kernel 做卷積（並交換 $C_{in}$、$C_{out}$ 的角色）
+- **對輸入的梯度**：把 $\bar{\text{out}}$ 補零後，與**翻轉（flip）** 的 kernel 做卷積（並交換 $C_{in}$、 $C_{out}$ 的角色）
 - **對權重的梯度**：把**輸入**與 $\bar{\text{out}}$ 做卷積（把 batch 維當成要被縮減的「通道」維）
 
 ### 6.1 為什麼需要 Flip？
 
-一維、單通道、$K=3$：$o_y = \sum_i z_{y+i}\,w_i$。則
+一維、單通道、 $K=3$： $o_y = \sum_i z_{y+i}\thinspace w_i$。則
 
 $$
-\frac{\partial \ell}{\partial z_t} = \sum_{y} \bar o_y\, w_{t-y} = \sum_{i} \bar o_{t-i}\, w_i
+\frac{\partial \ell}{\partial z_t} = \sum_{y} \bar o_y\thinspace w_{t-y} = \sum_{i} \bar o_{t-i}\thinspace w_i
 $$
 
 這是 $\bar o$ 與 $w$ 的**真正卷積**（有翻轉）；寫成深度學習的互相關形式，就是 $\bar o$（兩邊各補 $K-1$ 個 0）與 $\text{flip}(w)$ 做互相關。
@@ -237,7 +239,7 @@ $$
 
 ### 6.2 為什麼需要 Dilate？
 
-stride $S > 1$ 時，前向的輸出「跳過」了一些位置。反向時，要把 $\bar{\text{out}}$ **擴張（dilate）**——在相鄰元素之間插入 $S - 1$ 個 0——讓它回到「stride = 1」的格點上，才能套用上面的公式。
+stride $S \gt  1$ 時，前向的輸出「跳過」了一些位置。反向時，要把 $\bar{\text{out}}$ **擴張（dilate）**——在相鄰元素之間插入 $S - 1$ 個 0——讓它回到「stride = 1」的格點上，才能套用上面的公式。
 
 ```
 dilate([a, b, c], dilation=1)  →  [a, 0, b, 0, c]
@@ -281,10 +283,10 @@ Conv.gradient(out_grad, node):
 ## 自我檢測
 
 1. 為什麼 NHWC 比 NCHW 更適合「對 kernel 位置迴圈 + 矩陣乘法」的寫法？
-2. 輸入 `(N, H, W, C) = (2, 8, 8, 3)` 的緊湊 float32 陣列，$K = 3$，寫出 im2col 檢視的 shape 與 strides（以元素為單位）。
+2. 輸入 `(N, H, W, C) = (2, 8, 8, 3)` 的緊湊 float32 陣列， $K = 3$，寫出 im2col 檢視的 shape 與 strides（以元素為單位）。
 3. 上題中 compact 後的 $\hat Z$ 有多少元素？是原輸入的幾倍？
-4. 為什麼 im2col 的 kernel 偏移維（第 3、4 維）在 stride $S>1$ 時 stride 不變？
-5. 一維：$z = [z_0, \dots, z_4]$、$w = [w_0, w_1, w_2]$，寫出 $\partial\ell/\partial z_2$，並說明它為什麼對應翻轉後的 kernel。
+4. 為什麼 im2col 的 kernel 偏移維（第 3、4 維）在 stride $S\gt 1$ 時 stride 不變？
+5. 一維： $z = [z_0, \dots, z_4]$、 $w = [w_0, w_1, w_2]$，寫出 $\partial\ell/\partial z_2$，並說明它為什麼對應翻轉後的 kernel。
 
 <details>
 <summary>參考答案</summary>
@@ -293,7 +295,7 @@ Conv.gradient(out_grad, node):
 2. 原 strides `(192, 24, 3, 1)`；檢視 shape `(2, 6, 6, 3, 3, 3)`、strides `(192, 24, 3, 24, 3, 1)`。
 3. $2\cdot6\cdot6\cdot27 = 1944$；原輸入 $2\cdot8\cdot8\cdot3 = 384$，約 5.06 倍（邊界使得比 $K^2=9$ 小；當 $H \gg K$ 時趨近 9 倍）。
 4. stride 只決定「輸出位置之間」在輸入上的跳距；同一個窗口內 kernel 仍然是逐像素連續取樣。
-5. $o_y = \sum_i z_{y+i}w_i$，$y\in\{0,1,2\}$。$z_2$ 出現在 $o_0$（$i=2$）、$o_1$（$i=1$）、$o_2$（$i=0$）：$\partial\ell/\partial z_2 = \bar o_0 w_2 + \bar o_1 w_1 + \bar o_2 w_0$。$\bar o$ 的索引遞增時 $w$ 的索引遞減，所以以互相關形式表示時 kernel 是翻轉的 $[w_2, w_1, w_0]$。
+5. $o_y = \sum_i z_{y+i}w_i$， $y\in\lbrace0,1,2\rbrace$。 $z_2$ 出現在 $o_0$（ $i=2$）、 $o_1$（ $i=1$）、 $o_2$（ $i=0$）： $\partial\ell/\partial z_2 = \bar o_0 w_2 + \bar o_1 w_1 + \bar o_2 w_0$。 $\bar o$ 的索引遞增時 $w$ 的索引遞減，所以以互相關形式表示時 kernel 是翻轉的 $[w_2, w_1, w_0]$。
 
 </details>
 

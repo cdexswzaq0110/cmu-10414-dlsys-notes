@@ -7,7 +7,7 @@
 
 - 理解如何在 Needle 上實作 `Parameter`、`Module`、損失、優化器
 - 掌握數值穩定性技巧（log-sum-exp）
-- 理解**融合運算子（fused operator）**與 **tuple 值**的設計
+- 理解**融合運算子**（fused operator）與 **tuple 值**的設計
 - 實作 `Dataset`、`DataLoader`、資料增強 transforms
 - 避免常見的記憶體與 dtype 陷阱
 
@@ -55,7 +55,7 @@ softmax_naive(np.array([100, 100, 100]))   # exp(100) ≈ 2.7e43，仍可表示
 softmax_naive(np.array([1000, 1000]))      # → [nan, nan]  溢位！
 ```
 
-**解法**：$\text{softmax}(x) = \text{softmax}(x - c)$，取 $c = \max(x)$：
+**解法**： $\text{softmax}(x) = \text{softmax}(x - c)$，取 $c = \max(x)$：
 
 ```python
 def softmax_stable(x):
@@ -80,7 +80,7 @@ $$
 \frac{\partial}{\partial z_j}\text{LogSumExp}(z) = \frac{\exp(z_j)}{\sum_i\exp(z_i)} = \text{softmax}(z)_j = \exp\big(z_j - \text{LogSumExp}(z)\big)
 $$
 
-所以 gradient 可以重用輸出 `node`：`out_grad`（擴展到原形狀）$\times\exp(z - \text{broadcast}(\text{node}))$。
+所以 gradient 可以重用輸出 `node`：`out_grad`（擴展到原形狀） $\times\exp(z - \text{broadcast}(\text{node}))$。
 
 > ⚠️ 實作 `compute` 時，`max` 要用 `keepdims=True` 版本來相減（廣播），最後加回時再 reshape 成縮減後的形狀。`max` 本身是常數（不需要對它求梯度，數學上的梯度與它無關）。
 
@@ -191,7 +191,7 @@ def kaiming_uniform(fan_in, fan_out, nonlinearity="relu", **kwargs):
 
 ### 4.1 為什麼要融合（Fused Operator）？
 
-例：$y = a\cdot x + b$。若拆成 `mul` 與 `add`：
+例： $y = a\cdot x + b$。若拆成 `mul` 與 `add`：
 - 產生一個中間 Tensor（記憶體配置 + 寫出 + 讀回）
 - 計算圖多一個節點
 

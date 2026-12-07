@@ -49,7 +49,7 @@ def lstm(X, h, c, W_hh, W_ih, b):
 ```
 
 - 輸入 `X`：`(T, d_in)`，輸出所有時間步的隱藏狀態 `H`：`(T, d_h)`
-- 時間維的迴圈**無法避免**（$h_t$ 依賴 $h_{t-1}$）
+- 時間維的迴圈**無法避免**（ $h_t$ 依賴 $h_{t-1}$）
 
 ---
 
@@ -128,7 +128,7 @@ for i in range(0, len(data), bptt):
 **為什麼要 detach？**
 
 - 不 detach：下一個區塊的 `backward()` 會一路反向傳播到上一個區塊（甚至更早），等於沒有截斷——記憶體持續增長，而且上一區塊的計算圖可能已經被釋放而報錯
-- detach 後：$h$ 的**數值**被保留（模型仍能「記得」前文），但梯度只在當前 `bptt` 步內傳遞
+- detach 後： $h$ 的**數值**被保留（模型仍能「記得」前文），但梯度只在當前 `bptt` 步內傳遞
 
 | | 前向的資訊流 | 反向的梯度流 |
 |---|---|---|
@@ -160,10 +160,10 @@ Corpus.tokenize(path, max_lines)：
 長度 $L$ 的序列，切成 $B$ 欄：
 
 $$
-\text{nbatch} = \lfloor L / B\rfloor, \qquad \text{data} \to \text{shape}\;(\text{nbatch}, B)
+\text{nbatch} = \lfloor L / B\rfloor, \qquad \text{data} \to \text{shape}\ (\text{nbatch}, B)
 $$
 
-（丟掉除不盡的尾巴。）例：字母序列 a b c … x（24 個），$B = 4$：
+（丟掉除不盡的尾巴。）例：字母序列 a b c … x（24 個）， $B = 4$：
 
 ```
 ┌ a g m s ┐
@@ -196,7 +196,7 @@ get_batch(batches, i, bptt):
 
 ### 6.1 One-hot 乘法 = 查表
 
-詞 $w$ 的 one-hot 向量 $e_w\in\{0,1\}^V$，嵌入矩陣 $E\in\mathbb{R}^{V\times d}$：
+詞 $w$ 的 one-hot 向量 $e_w\in\lbrace0,1\rbrace^V$，嵌入矩陣 $E\in\mathbb{R}^{V\times d}$：
 
 $$
 e_w^\top E = E[w, :]
@@ -238,7 +238,7 @@ forward(x, h):
 **評估指標：困惑度（perplexity）**
 
 $$
-\text{PPL} = \exp\left(\frac{1}{N}\sum_{i=1}^N -\log p(w_i\mid w_{<i})\right)
+\text{PPL} = \exp\left(\frac{1}{N}\sum_{i=1}^N -\log p(w_i\mid w_{\lt i})\right)
 $$
 
 = 平均交叉熵的指數。直覺：模型平均在「幾個詞之間猶豫」。均勻猜測時 PPL = $V$。
@@ -255,7 +255,7 @@ $$
 | 閘門切割的順序 | 與參考答案數值不符 | 依 i, f, g, o 順序 |
 | bias 形狀 | 廣播失敗 | `(4·hidden,)`，加之前 reshape + broadcast_to |
 | batchify 的 reshape 方向 | loss 下降很慢 | 確保每欄是連續文字 |
-| 初始化 | 測試數值不符 | RNN/LSTM 權重 $\mathcal{U}(-\sqrt{k}, \sqrt{k})$，$k = 1/\text{hidden\_size}$ |
+| 初始化 | 測試數值不符 | RNN/LSTM 權重 $\mathcal{U}(-\sqrt{k}, \sqrt{k})$， $k = 1/\text{hidden\_size}$ |
 
 ---
 
@@ -273,7 +273,7 @@ $$
 
 1. 為什麼 RNN 偏好 time-major 佈局，而 Transformer 常用 batch-first？
 2. 截斷 BPTT 中，若忘記 detach 隱藏狀態，會發生什麼？
-3. 長度 1000 的 token 序列、$B = 8$，batchify 後的形狀？若 `bptt = 35`，一個 epoch 有幾個 batch？
+3. 長度 1000 的 token 序列、 $B = 8$，batchify 後的形狀？若 `bptt = 35`，一個 epoch 有幾個 batch？
 4. 若詞彙表大小 $V = 10000$，模型輸出均勻分佈，困惑度是多少？
 5. 為什麼 Embedding 的梯度是稀疏的？
 

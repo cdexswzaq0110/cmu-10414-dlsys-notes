@@ -35,13 +35,13 @@
 
 ## 3. 多類別分類問題設定
 
-- 訓練資料：$x^{(i)} \in \mathbb{R}^n$，$y^{(i)} \in \{1, \dots, k\}$，$i = 1, \dots, m$
-  - $n$：輸入維度；$k$：類別數；$m$：訓練樣本數
-- MNIST 例：$n = 28 \times 28 = 784$，$k = 10$，$m = 60{,}000$
+- 訓練資料： $x^{(i)} \in \mathbb{R}^n$， $y^{(i)} \in \lbrace1, \dots, k\rbrace$， $i = 1, \dots, m$
+  - $n$：輸入維度； $k$：類別數； $m$：訓練樣本數
+- MNIST 例： $n = 28 \times 28 = 784$， $k = 10$， $m = 60{,}000$
 
 ### 3.1 假說：線性
 
-$h: \mathbb{R}^n \to \mathbb{R}^k$，輸出 $k$ 個分數（logits），$h_i(x)$ 表示屬於類別 $i$ 的「信心」：
+$h: \mathbb{R}^n \to \mathbb{R}^k$，輸出 $k$ 個分數（logits）， $h_i(x)$ 表示屬於類別 $i$ 的「信心」：
 
 $$
 h_\theta(x) = \theta^\top x, \qquad \theta \in \mathbb{R}^{n\times k}
@@ -52,7 +52,7 @@ $$
 把所有樣本堆疊成矩陣（**每一列是一個樣本**，這是框架中的標準慣例）：
 
 $$
-X = \begin{bmatrix} — {x^{(1)}}^\top — \\ \vdots \\ — {x^{(m)}}^\top — \end{bmatrix} \in \mathbb{R}^{m \times n}, \qquad y \in \{1,\dots,k\}^m
+X = \begin{bmatrix} — {x^{(1)}}^\top — \cr \vdots \cr — {x^{(m)}}^\top — \end{bmatrix} \in \mathbb{R}^{m \times n}, \qquad y \in \lbrace1,\dots,k\rbrace^m
 $$
 
 整個 batch 的預測：
@@ -70,7 +70,7 @@ $$
 ### 4.1 分類錯誤（0-1 loss）
 
 $$
-\ell_{\text{err}}(h(x), y) = \begin{cases} 0 & \arg\max_i h_i(x) = y \\ 1 & \text{otherwise}\end{cases}
+\ell_{\text{err}}(h(x), y) = \begin{cases} 0 & \arg\max_i h_i(x) = y \cr 1 & \text{otherwise}\end{cases}
 $$
 
 是我們真正在意的指標，但**不可微**（幾乎處處梯度為 0）→ 無法用梯度最佳化。
@@ -89,7 +89,7 @@ $$
 \boxed{\ell_{\text{ce}}(h(x), y) = -\log p(\text{label} = y) = -h_y(x) + \log\sum_{j=1}^{k}\exp(h_j(x))}
 $$
 
-> 實作時用 **log-sum-exp 技巧**避免 overflow：$\log\sum_j e^{h_j} = c + \log\sum_j e^{h_j - c}$，$c = \max_j h_j$。
+> 實作時用 **log-sum-exp 技巧**避免 overflow： $\log\sum_j e^{h_j} = c + \log\sum_j e^{h_j - c}$， $c = \max_j h_j$。
 
 ---
 
@@ -104,7 +104,7 @@ $$
 對矩陣參數 $f: \mathbb{R}^{n\times k}\to\mathbb{R}$，梯度是同形的矩陣：
 
 $$
-\nabla_\theta f(\theta) = \begin{bmatrix}\frac{\partial f}{\partial\theta_{11}} & \cdots & \frac{\partial f}{\partial\theta_{1k}} \\ \vdots & \ddots & \vdots \\ \frac{\partial f}{\partial\theta_{n1}} & \cdots & \frac{\partial f}{\partial\theta_{nk}}\end{bmatrix} \in \mathbb{R}^{n\times k}
+\nabla_\theta f(\theta) = \begin{bmatrix}\frac{\partial f}{\partial\theta_{11}} & \cdots & \frac{\partial f}{\partial\theta_{1k}} \cr \vdots & \ddots & \vdots \cr \frac{\partial f}{\partial\theta_{n1}} & \cdots & \frac{\partial f}{\partial\theta_{nk}}\end{bmatrix} \in \mathbb{R}^{n\times k}
 $$
 
 梯度指向**局部增加最快**的方向。更新：
@@ -113,11 +113,11 @@ $$
 \theta \leftarrow \theta - \alpha\nabla_\theta f(\theta)
 $$
 
-$\alpha > 0$ 為學習率（step size）。太小 → 收斂慢；太大 → 震盪或發散。
+$\alpha \gt  0$ 為學習率（step size）。太小 → 收斂慢；太大 → 震盪或發散。
 
 ### 5.2 隨機梯度下降（SGD）
 
-不用整個訓練集，每次取一個 mini-batch $X \in \mathbb{R}^{B\times n}$、$y\in\{1,\dots,k\}^B$：
+不用整個訓練集，每次取一個 mini-batch $X \in \mathbb{R}^{B\times n}$、 $y\in\lbrace1,\dots,k\rbrace^B$：
 
 $$
 \theta \leftarrow \theta - \frac{\alpha}{B}\sum_{i=1}^{B}\nabla_\theta\ell(h_\theta(x^{(i)}), y^{(i)})
@@ -134,7 +134,7 @@ $$
 令 $h = h(x) \in \mathbb{R}^k$，
 
 $$
-\frac{\partial\ell_{\text{ce}}(h, y)}{\partial h_i} = \frac{\partial}{\partial h_i}\left(-h_y + \log\sum_j\exp h_j\right) = -\mathbb{1}\{i = y\} + \frac{\exp h_i}{\sum_j\exp h_j}
+\frac{\partial\ell_{\text{ce}}(h, y)}{\partial h_i} = \frac{\partial}{\partial h_i}\left(-h_y + \log\sum_j\exp h_j\right) = -\mathbb{1}\lbrace i = y\rbrace + \frac{\exp h_i}{\sum_j\exp h_j}
 $$
 
 向量形式：
@@ -155,10 +155,10 @@ $$
 \frac{\partial}{\partial\theta}\ell_{\text{ce}}(\theta^\top x, y) = \frac{\partial\ell_{\text{ce}}(\theta^\top x, y)}{\partial(\theta^\top x)}\cdot\frac{\partial(\theta^\top x)}{\partial\theta} = (z - e_y)\cdot x
 $$
 
-2. **調整形狀**讓結果與 $\theta \in \mathbb{R}^{n\times k}$ 同形：$z - e_y \in \mathbb{R}^k$、$x \in \mathbb{R}^n$，唯一合理的組合是外積
+2. **調整形狀**讓結果與 $\theta \in \mathbb{R}^{n\times k}$ 同形： $z - e_y \in \mathbb{R}^k$、 $x \in \mathbb{R}^n$，唯一合理的組合是外積
 
 $$
-\boxed{\nabla_\theta\ell_{\text{ce}}(\theta^\top x, y) = x\,(z - e_y)^\top \in \mathbb{R}^{n\times k}}
+\boxed{\nabla_\theta\ell_{\text{ce}}(\theta^\top x, y) = x\thinspace(z - e_y)^\top \in \mathbb{R}^{n\times k}}
 $$
 
 3. **用數值梯度驗證**（這步不能省！）
@@ -173,7 +173,7 @@ $$
 
 - $Z = \text{normalize}(\exp(X\theta)) \in \mathbb{R}^{m\times k}$（逐列正規化）
 - $I_y \in \mathbb{R}^{m\times k}$：每一列是對應樣本的 one-hot
-- 形狀檢查：$(n\times m)(m\times k) = n\times k$ ✅
+- 形狀檢查： $(n\times m)(m\times k) = n\times k$ ✅
 
 ### 6.4 完整演算法
 
@@ -223,7 +223,7 @@ MNIST 使用 **IDX 格式**（big-endian）：
 ### 7.3 C++ 版本的注意事項（HW0 最後一題）
 
 HW0 要求用 C++ 實作同樣的 SGD epoch，透過 pybind11 從 Python 呼叫：
-- 陣列以**一維、列優先（row-major）**指標傳入：`X[i * n + j]` 表示第 $i$ 個樣本的第 $j$ 個特徵
+- 陣列以**一維、列優先**（row-major）指標傳入：`X[i * n + j]` 表示第 $i$ 個樣本的第 $j$ 個特徵
 - 需要自己寫矩陣乘法的三層迴圈、softmax、外積更新
 - 對每個 batch 動態配置暫存陣列（記得 `delete[]` 或使用 `std::vector`）
 - `theta` 要**原地更新**（Python 端傳入的是可寫的 buffer）
@@ -245,7 +245,7 @@ for (size_t i = 0; i < B; i++)
 ## 重點整理
 
 - ML 三要素：假說類別、損失函數、最佳化方法
-- Softmax 迴歸：$h_\theta(x) = \theta^\top x$；損失 $-h_y + \log\sum\exp h_j$
+- Softmax 迴歸： $h_\theta(x) = \theta^\top x$；損失 $-h_y + \log\sum\exp h_j$
 - 對 logits 的梯度 $z - e_y$；對參數 $x(z - e_y)^\top$；batch 形式 $\frac{1}{m}X^\top(Z - I_y)$
 - 推導技巧：當作純量做鏈鎖律 → 調整轉置使形狀正確 → **數值驗證**
 - SGD：mini-batch 估計梯度，速度快且有正則化效果
@@ -255,7 +255,7 @@ for (size_t i = 0; i < B; i++)
 
 1. 為什麼不直接最小化分類錯誤率？
 2. 推導 $\frac{\partial}{\partial h_i}\log\sum_j\exp h_j$。
-3. 若 $X\in\mathbb{R}^{m\times n}$、$\theta \in\mathbb{R}^{n\times k}$，寫出 batch 梯度並檢查每一項的形狀。
+3. 若 $X\in\mathbb{R}^{m\times n}$、 $\theta \in\mathbb{R}^{n\times k}$，寫出 batch 梯度並檢查每一項的形狀。
 4. log-sum-exp 技巧為什麼不改變結果？
 5. MNIST IDX 檔頭為什麼要用 `>` 指定 big-endian？
 
@@ -264,7 +264,7 @@ for (size_t i = 0; i < B; i++)
 
 1. 0-1 損失是分段常數函數，梯度幾乎處處為 0，梯度下降無法運作。
 2. $\frac{\exp h_i}{\sum_j\exp h_j} = \text{softmax}(h)_i$。
-3. $\frac{1}{m}X^\top(Z - I_y)$：$X^\top \in\mathbb{R}^{n\times m}$、$Z - I_y\in\mathbb{R}^{m\times k}$ → $n\times k$，與 $\theta$ 同形。
+3. $\frac{1}{m}X^\top(Z - I_y)$： $X^\top \in\mathbb{R}^{n\times m}$、 $Z - I_y\in\mathbb{R}^{m\times k}$ → $n\times k$，與 $\theta$ 同形。
 4. $\log\sum_j e^{h_j} = \log\left(e^c\sum_j e^{h_j - c}\right) = c + \log\sum_j e^{h_j - c}$，代數上完全相等，但避免了 $e^{h_j}$ 溢位。
 5. IDX 格式規定整數以大端序（最高位元組在前）儲存，而 x86 機器是小端序，不指定會讀出錯誤的數字。
 

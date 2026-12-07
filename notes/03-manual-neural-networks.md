@@ -39,7 +39,7 @@ $$
 
 $\sigma$ 是任意非線性函數（逐元素）。
 
-> 💡 即使 $W$ **固定為隨機值**（例如高斯分布）、$\sigma = \cos$，這就是 **random Fourier features**，在許多問題上已經很有效！但我們想更進一步：**連 $W$ 也一起訓練**。
+> 💡 即使 $W$ **固定為隨機值**（例如高斯分布）、 $\sigma = \cos$，這就是 **random Fourier features**，在許多問題上已經很有效！但我們想更進一步：**連 $W$ 也一起訓練**。
 
 ---
 
@@ -48,7 +48,7 @@ $\sigma$ 是任意非線性函數（逐元素）。
 ### 2.1 兩層神經網路
 
 $$
-h_\theta(x) = W_2^\top\sigma(W_1^\top x), \qquad \theta = \{W_1 \in \mathbb{R}^{n\times d},\; W_2 \in\mathbb{R}^{d\times k}\}
+h_\theta(x) = W_2^\top\sigma(W_1^\top x), \qquad \theta = \lbrace W_1 \in \mathbb{R}^{n\times d},\  W_2 \in\mathbb{R}^{d\times k}\rbrace
 $$
 
 Batch 形式：
@@ -61,7 +61,7 @@ $$
 
 ### 2.2 通用近似定理（Universal Approximation）
 
-**定理**：對任意定義在閉區間 $\mathcal{D}\subset\mathbb{R}$ 上的平滑函數 $f$ 與任意 $\epsilon > 0$，存在一個單隱藏層網路 $\hat{f}$ 使得
+**定理**：對任意定義在閉區間 $\mathcal{D}\subset\mathbb{R}$ 上的平滑函數 $f$ 與任意 $\epsilon \gt  0$，存在一個單隱藏層網路 $\hat{f}$ 使得
 
 $$
 \max_{x\in\mathcal{D}}|f(x) - \hat{f}(x)| \le \epsilon
@@ -78,13 +78,13 @@ $$
 
 $$
 \begin{aligned}
-Z_{i+1} &= \sigma_i(Z_i W_i), \quad i = 1, \dots, L \\
-Z_1 &= X \\
+Z_{i+1} &= \sigma_i(Z_i W_i), \quad i = 1, \dots, L \cr
+Z_1 &= X \cr
 h_\theta(X) &= Z_{L+1}
 \end{aligned}
 $$
 
-- $Z_i \in \mathbb{R}^{m\times n_i}$：第 $i$ 層的激活值；$W_i \in \mathbb{R}^{n_i\times n_{i+1}}$
+- $Z_i \in \mathbb{R}^{m\times n_i}$：第 $i$ 層的激活值； $W_i \in \mathbb{R}^{n_i\times n_{i+1}}$
 - 最後一層 $\sigma_L$ 通常是恆等函數（輸出 logits）
 - 也可加上偏差項 $b_i$（暫略以簡化記號）
 
@@ -98,7 +98,7 @@ $$
 
 ## 3. 兩層網路的反向傳播 ⭐
 
-損失：$\ell_{\text{ce}}(\sigma(XW_1)W_2, y)$。
+損失： $\ell_{\text{ce}}(\sigma(XW_1)W_2, y)$。
 
 ### 3.1 對 $W_2$ 的梯度
 
@@ -120,19 +120,19 @@ $$
 \frac{\partial\ell}{\partial W_1} = \underbrace{(S - I_y)}_{m\times k}\cdot\underbrace{W_2}_{d\times k}\cdot\underbrace{\sigma'(XW_1)}_{m\times d}\cdot\underbrace{X}_{m\times n}
 $$
 
-調整形狀（$\sigma'$ 是逐元素的，所以用 $\circ$ Hadamard 積）：
+調整形狀（ $\sigma'$ 是逐元素的，所以用 $\circ$ Hadamard 積）：
 
 $$
 \boxed{\nabla_{W_1}\ell = X^\top\left(\left((S - I_y)W_2^\top\right)\circ\sigma'(XW_1)\right)} \in\mathbb{R}^{n\times d}
 $$
 
-形狀檢查：$(S-I_y)W_2^\top$ 是 $m\times d$，與 $\sigma'(XW_1)$ 同形，做 Hadamard 積；再左乘 $X^\top$（$n\times m$）得 $n\times d$ ✅
+形狀檢查： $(S-I_y)W_2^\top$ 是 $m\times d$，與 $\sigma'(XW_1)$ 同形，做 Hadamard 積；再左乘 $X^\top$（ $n\times m$）得 $n\times d$ ✅
 
 （實際更新時要除以 batch size $m$。）
 
 ### 3.3 HW0 的 `nn_epoch`（ReLU 版）
 
-$\sigma = \text{ReLU}$，$\sigma'(z) = \mathbb{1}\{z > 0\}$：
+$\sigma = \text{ReLU}$， $\sigma'(z) = \mathbb{1}\lbrace z \gt  0\rbrace$：
 
 ```
 Z1 = ReLU(X W1)                               # (B, d)
@@ -198,7 +198,7 @@ $$
 我們**從不顯式建立 Jacobian 矩陣**（它可能是 $(mn_{i+1})\times(mn_i)$ 那麼大），而是直接計算「向量 × Jacobian」的結果。這叫 **vector-Jacobian product（VJP）**，是反向模式自動微分的核心。
 
 另外注意：
-- 反向傳播需要**前向傳播的中間結果**（$Z_i$）→ 這就是訓練比推論**更耗記憶體**的原因
+- 反向傳播需要**前向傳播的中間結果**（ $Z_i$）→ 這就是訓練比推論**更耗記憶體**的原因
 - 每層的計算模式都一樣：「前向函數 + 對應的 VJP」→ 可以**模組化**
 
 👉 下一章：把這個過程**自動化**——自動微分。
@@ -239,7 +239,7 @@ def nn_epoch(X, y, W1, W2, lr=0.1, batch=100):
 - 線性假說 → 非線性特徵 $\phi(x)$ → 讓 $\phi$ 可學習 = 神經網路
 - 兩層網路 $\sigma(XW_1)W_2$；L 層 MLP $Z_{i+1} = \sigma_i(Z_iW_i)$
 - 通用近似定理成立但不是深度學習成功的主因
-- 反向傳播：$G_i = (G_{i+1}\circ\sigma'(Z_iW_i))W_i^\top$、$\nabla W_i = Z_i^\top(G_{i+1}\circ\sigma'(Z_iW_i))$
+- 反向傳播： $G_i = (G_{i+1}\circ\sigma'(Z_iW_i))W_i^\top$、 $\nabla W_i = Z_i^\top(G_{i+1}\circ\sigma'(Z_iW_i))$
 - 需要快取前向結果 → 訓練耗記憶體
 - 每一步是 vector-Jacobian product → 可模組化 → 自動微分
 
@@ -248,14 +248,14 @@ def nn_epoch(X, y, W1, W2, lr=0.1, batch=100):
 1. Random Fourier features 與兩層神經網路的差別是什麼？
 2. 推導兩層網路對 $W_1$ 的梯度，並檢查每一項的形狀。
 3. 為什麼反向傳播需要儲存前向傳播的中間激活值？
-4. 若用 sigmoid 取代 ReLU，$\sigma'(Z_iW_i)$ 要怎麼寫？可以只用 $Z_{i+1}$ 計算嗎？
+4. 若用 sigmoid 取代 ReLU， $\sigma'(Z_iW_i)$ 要怎麼寫？可以只用 $Z_{i+1}$ 計算嗎？
 5. 為什麼不直接計算完整的 Jacobian 矩陣？
 
 <details>
 <summary>參考答案</summary>
 
 1. Random Fourier features 的第一層 $W$ 是固定的隨機矩陣，只訓練輸出層；神經網路的 $W_1$ 也透過梯度下降學習。
-2. 見 §3.2：$X^\top(((S-I_y)W_2^\top)\circ\sigma'(XW_1))$；$m\times k$ 乘 $k\times d$ 得 $m\times d$，與 $\sigma'$ 做 Hadamard 積，左乘 $n\times m$ 得 $n\times d$。
+2. 見 §3.2： $X^\top(((S-I_y)W_2^\top)\circ\sigma'(XW_1))$； $m\times k$ 乘 $k\times d$ 得 $m\times d$，與 $\sigma'$ 做 Hadamard 積，左乘 $n\times m$ 得 $n\times d$。
 3. 每層的梯度公式需要該層的輸入 $Z_i$（計算 $\nabla W_i$）與 $Z_iW_i$（計算 $\sigma'$）。
 4. $\sigma'(u) = \sigma(u)(1 - \sigma(u))$，而 $\sigma(Z_iW_i) = Z_{i+1}$，所以 $\sigma' = Z_{i+1}\circ(1 - Z_{i+1})$，可以只用快取的輸出計算。
 5. Jacobian 的大小是輸出元素數 × 輸入元素數，對 $m\times n_i$ 的激活可能有數十億個元素，且大多是 0（逐元素運算的 Jacobian 是對角的）；VJP 直接得到需要的結果，計算量與前向同階。

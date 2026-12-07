@@ -53,7 +53,7 @@
 - 參數是**常數** → 可以預先折疊、預先轉換佈局
 - BatchNorm 可以**折疊**進前一層卷積的權重與 bias
 
-**BatchNorm 折疊**：推論時 BN 是逐通道的仿射變換 $y = \gamma\frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta$，接在卷積 $x = W * z + b$ 後面，可以合成一個新的卷積：
+**BatchNorm 折疊**：推論時 BN 是逐通道的仿射變換 $y = \gamma\frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta$，接在卷積 $x = W \ast z + b$ 後面，可以合成一個新的卷積：
 
 $$
 W' = \frac{\gamma}{\sqrt{\sigma^2+\epsilon}}W, \qquad b' = \frac{\gamma(b - \mu)}{\sqrt{\sigma^2+\epsilon}} + \beta
@@ -271,7 +271,7 @@ def add_kernel(x_ptr, y_ptr, out_ptr, n, BLOCK: tl.constexpr):
 
 ## 重點整理
 
-- 部署挑戰：$M$ 模型 × $H$ 硬體；推論可以利用「參數是常數、不需反向」進行激進最佳化（BN 折疊、融合、記憶體重用）
+- 部署挑戰： $M$ 模型 × $H$ 硬體；推論可以利用「參數是常數、不需反向」進行激進最佳化（BN 折疊、融合、記憶體重用）
 - MLC 兩層抽象：計算圖 IR（融合、佈局、常數折疊）與張量程式 IR（split、reorder、vectorize、bind、tensorize）
 - 程式變換保持語意 → 最佳化變成搜尋問題；cost model 加速搜尋
 - `torch.compile` = Dynamo（擷取圖）+ AOTAutograd + Inductor（產生 Triton/C++）

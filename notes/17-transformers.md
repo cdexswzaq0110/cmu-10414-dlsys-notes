@@ -31,7 +31,7 @@ $$
 y_t = f_\theta(x_1, x_2, \dots, x_t)
 $$
 
-直接用一個函數看整段歷史。挑戰：$f_\theta$ 的輸入長度可變，需要高效的結構。
+直接用一個函數看整段歷史。挑戰： $f_\theta$ 的輸入長度可變，需要高效的結構。
 
 - ✅ 可以（在訓練時）**一次平行計算所有時間步**的輸出
 - ✅ 從任何過去位置到現在的路徑都很短 → 長距離依賴容易學習
@@ -41,7 +41,7 @@ $$
 
 ## 2. 時間卷積網路（TCN）
 
-用**因果卷積（causal convolution）**實作直接預測：$y_t$ 只依賴 $x_{t-k+1}, \dots, x_t$（在左側補 $k-1$ 個 0，不看未來）。
+用**因果卷積**（causal convolution）實作直接預測： $y_t$ 只依賴 $x_{t-k+1}, \dots, x_t$（在左側補 $k-1$ 個 0，不看未來）。
 
 ```
 層 3:          ●
@@ -52,7 +52,7 @@ $$
 輸入:   x₁ x₂ x₃ x₄ x₅ x₆ x₇
 ```
 
-**問題：感受野（receptive field）增長太慢**。kernel 大小 $k$、$L$ 層的感受野只有 $L(k-1)+1$——要看 1000 個時間步需要數百層。
+**問題：感受野（receptive field）增長太慢**。kernel 大小 $k$、 $L$ 層的感受野只有 $L(k-1)+1$——要看 1000 個時間步需要數百層。
 
 **解法**：
 - **擴張卷積（dilated convolution）**：第 $l$ 層的 kernel 間隔 $2^l$ 個時間步取樣 → 感受野指數成長（WaveNet）
@@ -70,14 +70,14 @@ $$
 注意力最早用在 seq2seq（Bahdanau et al. 2015）：解碼器的每一步，對編碼器所有隱藏狀態做**加權平均**：
 
 $$
-w = \text{softmax}(\text{score}(h_t^{dec}, h_1^{enc}), \dots), \qquad \text{context}_t = \sum_i w_i\, h_i^{enc}
+w = \text{softmax}(\text{score}(h_t^{dec}, h_1^{enc}), \dots), \qquad \text{context}_t = \sum_i w_i\thinspace h_i^{enc}
 $$
 
 解決了 seq2seq 中「整句塞進一個向量」的瓶頸。
 
 ### 3.2 自注意力（Self-Attention）⭐
 
-輸入 $X\in\mathbb{R}^{T\times d}$（$T$ 個位置，每個位置一個 $d$ 維向量）。三個線性投影：
+輸入 $X\in\mathbb{R}^{T\times d}$（ $T$ 個位置，每個位置一個 $d$ 維向量）。三個線性投影：
 
 $$
 K = XW_K, \quad Q = XW_Q, \quad V = XW_V, \qquad W_K, W_Q, W_V\in\mathbb{R}^{d\times d}
@@ -110,10 +110,10 @@ $$
 
 ### 3.4 因果遮罩（Causal Mask）
 
-自迴歸預測時，位置 $t$ 不能看到 $t' > t$ 的資訊。在 softmax 前加上遮罩：
+自迴歸預測時，位置 $t$ 不能看到 $t' \gt  t$ 的資訊。在 softmax 前加上遮罩：
 
 $$
-M_{ij} = \begin{cases} 0 & j\le i\\ -\infty & j > i\end{cases}, \qquad
+M_{ij} = \begin{cases} 0 & j\le i\cr -\infty & j \gt  i\end{cases}, \qquad
 \text{softmax}\left(\frac{QK^\top}{\sqrt{d}} + M\right)V
 $$
 
@@ -131,7 +131,7 @@ Y = \big[\text{head}_1, \dots, \text{head}_h\big] W_{out}, \qquad
 $$
 
 - 不同 head 可以關注不同的關係（語法、共指、相對位置……）
-- 總計算量與單頭（$d$ 維）相近
+- 總計算量與單頭（ $d$ 維）相近
 - 實作：把 $Q$ reshape 成 `(B, T, h, d/h)` 再 transpose 成 `(B, h, T, d/h)`，用**批次矩陣乘法**一次算完所有 head
 
 ---
@@ -211,7 +211,7 @@ PE_{(t, 2i+1)} = \cos\left(\frac{t}{10000^{2i/d}}\right)
 $$
 
 - 不同維度對應不同頻率（從週期 $2\pi$ 到 $2\pi\cdot10000$）
-- 對固定位移 $k$，$PE_{t+k}$ 是 $PE_t$ 的線性函數（旋轉）→ 方便模型學習相對位置
+- 對固定位移 $k$， $PE_{t+k}$ 是 $PE_t$ 的線性函數（旋轉）→ 方便模型學習相對位置
 - 不需要參數，理論上可外推到更長序列
 
 ### 5.2 可學習的位置嵌入
@@ -235,8 +235,8 @@ $$
 | 注意力分數 $QK^\top$ 與 $\cdot V$ | $O(T^2 d)$ | $O(T^2)$（注意力矩陣，每個 head） |
 | FFN | $O(Td^2)$ | $O(Td)$ |
 
-- 短序列（$T < d$）：FFN 與投影主導
-- 長序列（$T > d$）：**注意力的 $O(T^2)$ 主導** → 長上下文的瓶頸
+- 短序列（ $T \lt  d$）：FFN 與投影主導
+- 長序列（ $T \gt  d$）：**注意力的 $O(T^2)$ 主導** → 長上下文的瓶頸
 
 ### 6.2 與 RNN 比較
 
@@ -245,7 +245,7 @@ $$
 | 訓練時沿時間平行 | ❌ | ✅ |
 | 任兩位置間的路徑長度 | $O(T)$ | $O(1)$ |
 | 每層計算量 | $O(Td^2)$ | $O(T^2d + Td^2)$ |
-| 推論（生成）每步成本 | $O(d^2)$，常數 | 需看全部歷史：$O(Td)$（有 KV cache） |
+| 推論（生成）每步成本 | $O(d^2)$，常數 | 需看全部歷史： $O(Td)$（有 KV cache） |
 | 上下文長度 | 理論上無限 | 有上限（位置編碼、記憶體） |
 
 ### 6.3 超越序列
@@ -260,7 +260,7 @@ Transformer 只要求輸入是「一組向量」：
 ## 重點整理
 
 - 直接預測法：每個輸出直接看整段歷史，可平行訓練；TCN 的感受野成長慢
-- 自注意力：$\text{softmax}(QK^\top/\sqrt d + M)V$；置換等變、任兩位置一步可達
+- 自注意力： $\text{softmax}(QK^\top/\sqrt d + M)V$；置換等變、任兩位置一步可達
 - $\sqrt d$ 縮放使分數的變異數為 1；因果遮罩用 $-\infty$
 - 多頭：切分維度、批次矩陣乘法、串接後投影
 - Transformer block = 注意力 + FFN，各自搭配殘差與 LayerNorm（Pre-Norm 較穩定）
@@ -271,16 +271,16 @@ Transformer 只要求輸入是「一組向量」：
 
 1. 為什麼說自注意力是「置換等變」的？這對模型設計有什麼影響？
 2. 因果遮罩為什麼用 $-\infty$ 而不是 0？
-3. $T = 2048$、$d = 1024$ 時，注意力分數計算與 FFN（隱藏層 $4d$）哪一個 FLOPs 較多？
+3. $T = 2048$、 $d = 1024$ 時，注意力分數計算與 FFN（隱藏層 $4d$）哪一個 FLOPs 較多？
 4. Pre-Norm 為什麼比 Post-Norm 容易訓練深層模型？
 5. 因果卷積 kernel 大小 3，要讓感受野涵蓋 1024 個時間步，一般卷積需要幾層？擴張卷積（dilation 1, 2, 4, …）大約需要幾層？
 
 <details>
 <summary>參考答案</summary>
 
-1. 若把輸入的列（位置）以某個置換矩陣 $P$ 打亂，$\text{softmax}(PQ(PK)^\top)PV = P\,\text{softmax}(QK^\top)V$，輸出只是被同樣打亂。所以模型本身不知道順序，必須加位置編碼。
+1. 若把輸入的列（位置）以某個置換矩陣 $P$ 打亂， $\text{softmax}(PQ(PK)^\top)PV = P\thinspace\text{softmax}(QK^\top)V$，輸出只是被同樣打亂。所以模型本身不知道順序，必須加位置編碼。
 2. 遮罩加在 softmax 之前；加 0 不會改變分數，未來位置仍有權重。加 $-\infty$ 經過 exp 後才會變成 0。
-3. 注意力分數：$QK^\top$ 與乘 $V$ 各約 $2T^2d$ FLOPs，合計 $4T^2d \approx 1.7\times10^{10}$；FFN：兩個矩陣乘法各 $2\cdot T\cdot d\cdot 4d$，合計 $16Td^2\approx3.4\times10^{10}$。此時 FFN 較多（$T < 4d$）；當 $T > 4d$ 時注意力才主導。
+3. 注意力分數： $QK^\top$ 與乘 $V$ 各約 $2T^2d$ FLOPs，合計 $4T^2d \approx 1.7\times10^{10}$；FFN：兩個矩陣乘法各 $2\cdot T\cdot d\cdot 4d$，合計 $16Td^2\approx3.4\times10^{10}$。此時 FFN 較多（ $T \lt  4d$）；當 $T \gt  4d$ 時注意力才主導。
 4. Pre-Norm 的殘差路徑是純恆等映射，梯度可以從輸出直通到輸入；Post-Norm 每層都要經過 LayerNorm 的 Jacobian，深層時梯度尺度不穩定，需要 warmup。
 5. 一般卷積：感受野 $L(k-1)+1 = 2L+1\ge1024$ → 約 512 層。擴張卷積：第 $l$ 層 dilation $2^{l}$，感受野 $= 1 + 2(1 + 2 + \dots + 2^{L-1}) = 2^{L+1} - 1 \ge 1024$ → $L = 10$ 層左右。
 

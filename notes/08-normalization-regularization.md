@@ -58,8 +58,8 @@ $$
 ### 3.1 想法
 
 把 batch 的激活矩陣 $Z\in\mathbb{R}^{m\times n}$ 看成一個整體：
-- LayerNorm：沿**列（每個樣本）**正規化
-- BatchNorm：沿**行（每個特徵）**正規化——對每個特徵，在 batch 中的所有樣本上計算平均與變異數
+- LayerNorm：沿**列**（每個樣本）正規化
+- BatchNorm：沿**行**（每個特徵）正規化——對每個特徵，在 batch 中的所有樣本上計算平均與變異數
 
 ```
            特徵 →
@@ -74,7 +74,7 @@ $$
 (z_{i+1})_j = \frac{(\hat{z}_{i+1})_j - (\hat{\mu}_{i+1})_j}{\sqrt{(\hat{\sigma}^2_{i+1})_j + \epsilon}}
 $$
 
-$\hat{\mu}$、$\hat{\sigma}^2$ 是**當前 mini-batch** 中該特徵的平均與變異數。同樣有可學習的 $w$、$b$。
+$\hat{\mu}$、 $\hat{\sigma}^2$ 是**當前 mini-batch** 中該特徵的平均與變異數。同樣有可學習的 $w$、 $b$。
 
 ### 3.2 奇怪之處：樣本間的相依性
 
@@ -87,14 +87,14 @@ BatchNorm 讓**一個樣本的輸出取決於同一個 batch 中的其他樣本*
 訓練時維護各特徵平均與變異數的**指數移動平均**：
 
 $$
-\hat{\mu}_{\text{running}} \leftarrow (1-\beta)\,\hat{\mu}_{\text{running}} + \beta\,\hat{\mu}_{\text{batch}}
+\hat{\mu}_{\text{running}} \leftarrow (1-\beta)\thinspace\hat{\mu}_{\text{running}} + \beta\thinspace\hat{\mu}_{\text{batch}}
 $$
 
 $$
-\hat{\sigma}^2_{\text{running}} \leftarrow (1-\beta)\,\hat{\sigma}^2_{\text{running}} + \beta\,\hat{\sigma}^2_{\text{batch}}
+\hat{\sigma}^2_{\text{running}} \leftarrow (1-\beta)\thinspace\hat{\sigma}^2_{\text{running}} + \beta\thinspace\hat{\sigma}^2_{\text{batch}}
 $$
 
-（$\beta$ 稱為 momentum，常用 0.1。）**測試時用 running 統計量**正規化，不再依賴 batch。
+（ $\beta$ 稱為 momentum，常用 0.1。）**測試時用 running 統計量**正規化，不再依賴 batch。
 
 ```python
 # 概念示意
@@ -142,7 +142,7 @@ y = w * (x - mean) / sqrt(var + eps) + b
 假設權重越小 → 函數越平滑 → 泛化越好：
 
 $$
-\min_{W_{1:L}}\frac{1}{m}\sum_{i=1}^{m}\ell(h_W(x^{(i)}), y^{(i)}) + \frac{\lambda}{2}\sum_{i=1}^{L}\|W_i\|_F^2
+\min_{W_{1:L}}\frac{1}{m}\sum_{i=1}^{m}\ell(h_W(x^{(i)}), y^{(i)}) + \frac{\lambda}{2}\sum_{i=1}^{L}\Vert W_i\Vert_F^2
 $$
 
 梯度下降更新：
@@ -161,10 +161,10 @@ $$
 
 $$
 \hat{z}_{i+1} = \sigma_i(W_i^\top z_i + b_i), \qquad
-(z_{i+1})_j = \begin{cases}(\hat{z}_{i+1})_j/(1-p) & \text{以機率 } 1-p \\ 0 & \text{以機率 } p\end{cases}
+(z_{i+1})_j = \begin{cases}(\hat{z}_{i+1})_j/(1-p) & \text{以機率 } 1-p \cr 0 & \text{以機率 } p\end{cases}
 $$
 
-- 除以 $1-p$ 讓期望值不變：$\mathbb{E}[(z_{i+1})_j] = (\hat{z}_{i+1})_j$
+- 除以 $1-p$ 讓期望值不變： $\mathbb{E}[(z_{i+1})_ j] = (\hat{z}_ {i+1})_ j$
 - **測試時不做 dropout**（恆等函數）
 - 常用 $p = 0.1 \sim 0.5$
 
@@ -216,7 +216,7 @@ MLPResNet:
 - 正規化：讓激活在訓練中維持良好尺度；正則化：限制複雜度、改善泛化
 - **LayerNorm**：每個樣本跨特徵正規化，與 batch 無關；Transformer 標配
 - **BatchNorm**：每個特徵跨 batch 正規化；測試時用 running average；樣本間相依
-- **L2 正則化 = weight decay**：$(1-\alpha\lambda)W - \alpha\nabla\ell$
+- **L2 正則化 = weight decay**： $(1-\alpha\lambda)W - \alpha\nabla\ell$
 - **Dropout**：訓練時以機率 $p$ 歸零並除以 $1-p$；測試時不做；可視為隨機近似
 - 各技巧間交互作用複雜，理論理解仍有限
 
@@ -233,7 +233,7 @@ MLPResNet:
 
 1. LayerNorm：對每一列（樣本）沿特徵軸（axis=1）；BatchNorm：對每一行（特徵）沿 batch 軸（axis=0）。
 2. 測試時可能只有一個樣本或 batch 分布與訓練不同；用訓練期間累積的整體統計量，讓預測只依賴該樣本本身、結果確定。
-3. $\nabla(\ell + \frac{\lambda}{2}\|W\|^2) = \nabla\ell + \lambda W$；$W \leftarrow W - \alpha(\nabla\ell + \lambda W) = (1-\alpha\lambda)W - \alpha\nabla\ell$，每步權重都乘上小於 1 的係數而「衰減」。
+3. $\nabla(\ell + \frac{\lambda}{2}\Vert W\Vert^2) = \nabla\ell + \lambda W$； $W \leftarrow W - \alpha(\nabla\ell + \lambda W) = (1-\alpha\lambda)W - \alpha\nabla\ell$，每步權重都乘上小於 1 的係數而「衰減」。
 4. 讓訓練時激活的期望值等於測試時的值。若不除，測試時要把激活乘以 $1-p$（原始 dropout 論文的作法）。
 5. 不會（BatchNorm 把尺度正規化掉了）。此時 weight decay 無法真正限制函數複雜度，而是讓權重範數變小、使相同梯度造成更大的相對變化——等效於提高學習率。
 

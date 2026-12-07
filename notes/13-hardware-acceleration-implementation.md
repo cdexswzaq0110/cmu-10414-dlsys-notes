@@ -229,7 +229,7 @@ self.device.matmul_tiled(a._handle, b._handle, out._handle, m, n, p)
 ## 重點整理
 
 - NDArray = handle（一維記憶體）+ shape + strides + offset + device
-- 位址公式：$\text{offset} + \sum_k i_k\cdot\text{strides}_k$
+- 位址公式： $\text{offset} + \sum_k i_k\cdot\text{strides}_k$
 - **檢視運算**（不複製）：reshape（需緊湊）、permute（重排 strides）、broadcast（stride=0）、切片（offset + strides×step）
 - **compact**：走訪所有多維索引，複製到連續佈局；setitem 是它的反向
 - 逐元素運算先 compact 再交給一維 kernel；縮減運算先 permute 到最後一維
@@ -249,7 +249,7 @@ self.device.matmul_tiled(a._handle, b._handle, out._handle, m, n, p)
 1. 原 strides `(5, 1)`；offset $= 1\cdot5 + 2\cdot1 = 7$；shape $= (\lceil(4-1)/2\rceil, 5-2) = (2, 3)$；strides $= (10, 1)$。
 2. 轉置後的 strides 不是 row-major 的，邏輯上相鄰的元素在記憶體中不相鄰；新形狀的元素順序無法用單一組 strides 描述，必須先複製成連續佈局。
 3. strides `(1, 0)`（假設原陣列緊湊）；compact 後得到一個 12 個元素的連續陣列，每列是原元素重複 4 次。
-4. $17 \bmod 4 = 1$、$\lfloor17/4\rfloor = 4$；$4\bmod3 = 1$、$\lfloor4/3\rfloor = 1$；$1\bmod 2 = 1$ → 索引 $(1, 1, 1)$。驗證：$1\cdot12 + 1\cdot4 + 1 = 17$ ✅
+4. $17 \bmod 4 = 1$、 $\lfloor17/4\rfloor = 4$； $4\bmod3 = 1$、 $\lfloor4/3\rfloor = 1$； $1\bmod 2 = 1$ → 索引 $(1, 1, 1)$。驗證： $1\cdot12 + 1\cdot4 + 1 = 17$ ✅
 5. compact 後，同一輸出位置要縮減的元素在記憶體中連續排列，kernel 只需對每段連續的 `reduce_size` 個元素做縮減，簡單且快取友善。
 
 </details>

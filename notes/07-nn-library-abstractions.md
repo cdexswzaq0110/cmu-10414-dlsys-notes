@@ -160,8 +160,8 @@ class Optimizer:
 **職責分離**：Optimizer 不需要知道模型的結構，只需要一組參數與它們的梯度。
 
 **正則化的兩種放法**：
-1. 寫進損失函數：$\ell + \frac{\lambda}{2}\|w\|^2$ → 自動微分處理
-2. **寫進 optimizer**（weight decay）：$w \leftarrow (1 - \alpha\lambda)w - \alpha\nabla\ell$ → 更常見、更有效率
+1. 寫進損失函數： $\ell + \frac{\lambda}{2}\Vert w\Vert^2$ → 自動微分處理
+2. **寫進 optimizer**（weight decay）： $w \leftarrow (1 - \alpha\lambda)w - \alpha\nabla\ell$ → 更常見、更有效率
 
 ### 2.5 初始化
 
@@ -236,7 +236,7 @@ for epoch in range(n_epochs):
 
 1. 宣告式：可全域最佳化、易部署，但難除錯、控制流不直覺；命令式：直覺好除錯、支援動態結構，但難以全域最佳化。例：樹狀遞迴神經網路（每個句子的剖析樹結構不同）、依資料決定的提前結束。
 2. 遞迴走訪 `self.__dict__`：遇到 `Parameter` 就收集；遇到 `Module` 就遞迴呼叫其 `parameters()`；遇到 list/tuple/dict 就逐一檢查其元素。
-3. 放在損失中需要額外建立 $\|w\|^2$ 的計算圖節點並反向傳播；放在 optimizer 中只是更新時多一個逐元素運算 $\lambda w$，不佔用計算圖。
+3. 放在損失中需要額外建立 $\Vert w\Vert^2$ 的計算圖節點並反向傳播；放在 optimizer 中只是更新時多一個逐元素運算 $\lambda w$，不佔用計算圖。
 4. 損失也是「張量進、張量出」的可微函數；統一介面後，可以把多個損失、正則化項像模組一樣組合。
 5. PyTorch eager 模式一次只看一個運算，無法做運算融合等全域最佳化；`torch.compile` 透過 tracing 擷取計算圖並編譯，兼得 eager 的易用與圖模式的效能。
 

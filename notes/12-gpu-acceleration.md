@@ -170,7 +170,7 @@ __global__ void WindowSumSharedKernel(float* A, float* B, int n) {
 
 ## 5. GPU 矩陣乘法 ⭐
 
-計算 $C = A^\top B$（$A, B\in\mathbb{R}^{N\times N}$，記號沿用課堂：`C[i][j] = sum_k A[k][i] * B[k][j]`）。
+計算 $C = A^\top B$（ $A, B\in\mathbb{R}^{N\times N}$，記號沿用課堂：`C[i][j] = sum_k A[k][i] * B[k][j]`）。
 
 ### 5.1 Thread 層級：暫存器分塊
 
@@ -198,7 +198,7 @@ __global__ void mm(float A[N][N], float B[N][N], float C[N][N]) {
 
 ### 5.2 Block 層級：Shared memory 分塊
 
-每個 block 計算 $C$ 的 $L\times L$ 區塊；沿 $k$ 維每次取 $S$ 列，把 $A$、$B$ 的對應條帶（$S\times L$）協作載入 shared memory：
+每個 block 計算 $C$ 的 $L\times L$ 區塊；沿 $k$ 維每次取 $S$ 列，把 $A$、 $B$ 的對應條帶（ $S\times L$）協作載入 shared memory：
 
 ```cpp
 __global__ void mm(float A[N][N], float B[N][N], float C[N][N]) {
@@ -271,7 +271,7 @@ for (int j = 0; j < L * S / nthreads; ++j) {
 | 運算 | 運算強度 | 通常 |
 |---|---|---|
 | 逐元素加法 $C = A + B$ | 每元素 1 FLOP / 12 bytes（fp32） | **memory-bound** |
-| 矩陣乘法 $n\times n$ | $O(n)$（$2n^3$ FLOPs / $3n^2$ 元素） | 大矩陣 **compute-bound** |
+| 矩陣乘法 $n\times n$ | $O(n)$（ $2n^3$ FLOPs / $3n^2$ 元素） | 大矩陣 **compute-bound** |
 | LLM 推論（batch=1 的 matvec） | 很低 | memory-bound |
 
 **啟示**：
@@ -296,7 +296,7 @@ for (int j = 0; j < L * S / nthreads; ++j) {
 - CUDA：kernel 由大量 thread 執行；thread → block（共享 shared memory、可同步）→ grid
 - 記憶體階層：register（thread）→ shared（block）→ global（全部）
 - Shared memory + 協作載入 + `__syncthreads()` 避免重複讀取 global memory
-- 矩陣乘法：thread 層級暫存器分塊（$V\times V$）+ block 層級 shared memory 分塊（$L\times L$，步長 $S$）
+- 矩陣乘法：thread 層級暫存器分塊（ $V\times V$）+ block 層級 shared memory 分塊（ $L\times L$，步長 $S$）
 - Coalescing、bank conflict、pipelining、Tensor Core
 - Arithmetic intensity 決定 memory-bound 或 compute-bound；逐元素運算靠融合加速
 
@@ -311,7 +311,7 @@ for (int j = 0; j < L * S / nthreads; ++j) {
 <details>
 <summary>參考答案</summary>
 
-1. 索引從 0 開始：$512\times 2 + 9 = 1033$（若「第 3 個」指 `blockIdx.x = 2`、「第 10 個」指 `threadIdx.x = 9`）。
+1. 索引從 0 開始： $512\times 2 + 9 = 1033$（若「第 3 個」指 `blockIdx.x = 2`、「第 10 個」指 `threadIdx.x = 9`）。
 2. 總 thread 數會無條件進位成 block 大小的倍數，可能超過 $n$，多出的 thread 不能存取陣列範圍外的記憶體。
 3. 有些 thread 可能在其他 thread 還沒把資料寫進 shared memory 前就開始讀取，得到錯誤（未初始化）的值——race condition。
 4. 每個 thread 負責 $4\times4$，block 負責 $64\times64$ → $(64/4)^2 = 256$ 個 threads。

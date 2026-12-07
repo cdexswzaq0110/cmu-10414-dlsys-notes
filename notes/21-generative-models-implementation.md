@@ -19,12 +19,12 @@
 
 $$
 x = \epsilon A + \mu, \quad \epsilon\sim\mathcal{N}(0, I_2), \quad
-A = \begin{bmatrix}1 & 2\\ -0.2 & 0.5\end{bmatrix}, \quad \mu = \begin{bmatrix}2 & 1\end{bmatrix}
+A = \begin{bmatrix}1 & 2\cr -0.2 & 0.5\end{bmatrix}, \quad \mu = \begin{bmatrix}2 & 1\end{bmatrix}
 $$
 
 真實分佈是 $\mathcal{N}(\mu, A^\top A)$。
 
-- **生成器**：一個線性層 $G(z) = zW + b$。$G(z)$ 的分佈是 $\mathcal{N}(b, W^\top W)$——**有能力完全表示目標分佈**（只要 $W^\top W = A^\top A$、$b = \mu$；注意 $W$ 不必等於 $A$，任何差一個正交旋轉的 $W$ 都可以）
+- **生成器**：一個線性層 $G(z) = zW + b$。 $G(z)$ 的分佈是 $\mathcal{N}(b, W^\top W)$——**有能力完全表示目標分佈**（只要 $W^\top W = A^\top A$、 $b = \mu$；注意 $W$ 不必等於 $A$，任何差一個正交旋轉的 $W$ 都可以）
 - **判別器**：小型 MLP，輸出兩類 logits（假 = 0、真 = 1），用 softmax 交叉熵
 
 這個設定的好處：**可以直接比較生成分佈的平均與共變異數**，客觀評估 GAN 有沒有學對。
@@ -123,7 +123,7 @@ for step in range(steps):
 
 **意義**：
 - 任何「輸出應該像真實資料」的模型（超解析度、影像轉換、語音合成），都可以把 `GANLoss` 當成一個額外的損失項，與 L1/L2 損失相加
-- pix2pix：$\mathcal{L} = \mathcal{L}_{GAN} + \lambda\,\lVert y - G(x)\rVert_1$
+- pix2pix： $\mathcal{L} = \mathcal{L}_{GAN} + \lambda\thinspace\lVert y - G(x)\rVert_1$
 - 這種設計讓 GAN 的複雜性被封裝在一個模組裡——**框架的模組化抽象**（第 7 章）在這裡發揮作用
 
 ---
@@ -137,7 +137,7 @@ for step in range(steps):
 | 卷積判別器 | HW4 的 `Conv`、BatchNorm2d |
 | **轉置卷積**（生成器上取樣） | 用 HW4 的 `dilate` + `conv` 組合，或實作專門的 `ConvTranspose` op |
 | LeakyReLU、tanh | 新增逐元素 op 與其梯度 |
-| 二元交叉熵（sigmoid 輸出） | 用 2 類 softmax 或實作數值穩定的 `BCEWithLogits`：$\max(x, 0) - xy + \log(1 + e^{-\lvert x\rvert})$ |
+| 二元交叉熵（sigmoid 輸出） | 用 2 類 softmax 或實作數值穩定的 `BCEWithLogits`： $\max(x, 0) - xy + \log(1 + e^{-\lvert x\rvert})$ |
 | GPU 加速 | HW3 的 CUDA 後端 |
 
 **轉置卷積的實作思路**（與第 14 章的反向傳播共用程式）：
@@ -152,7 +152,7 @@ stride $s$、kernel $K$、padding $P$ 的轉置卷積 ≈
 
 | 技巧 | 說明 |
 |---|---|
-| Adam，$\beta_1 = 0.5$ | DCGAN 的建議；較小的動量減少震盪 |
+| Adam， $\beta_1 = 0.5$ | DCGAN 的建議；較小的動量減少震盪 |
 | TTUR | 判別器學習率較大（例如 4e-4 vs 1e-4） |
 | 標籤平滑 | 真樣本標籤用 0.9 而非 1，避免 D 過度自信 |
 | 譜正規化（spectral norm） | 限制 D 每層的 Lipschitz 常數，穩定訓練 |
@@ -166,7 +166,7 @@ stride $s$、kernel $K$、padding $P$ 的轉置卷積 ≈
 - 玩具 GAN：線性生成器學二維高斯，可直接比較平均與共變異數
 - 訓練迴圈：先 G 後 D（或相反），**兩個優化器各管各的參數**
 - G 的損失用非飽和形式（標籤 1）；D 的損失中假樣本要 **detach**
-- 均衡時 $\text{loss}_D\approx2\log2$、$\text{loss}_G\approx\log2$；GAN 會在均衡附近震盪
+- 均衡時 $\text{loss}_D\approx2\log2$、 $\text{loss}_G\approx\log2$；GAN 會在均衡附近震盪
 - `GANLoss` 模組：判別器 = 會自己學習的損失函數，讓 GAN 可以像普通損失一樣組合使用
 - 影像 GAN 需要卷積、轉置卷積（dilate + pad + flip kernel）等運算子
 
@@ -181,7 +181,7 @@ stride $s$、kernel $K$、padding $P$ 的轉置卷積 ≈
 <details>
 <summary>參考答案</summary>
 
-1. $z\sim\mathcal{N}(0, I)$，$zW + b\sim\mathcal{N}(b, W^\top W)$。只要 $W^\top W = A^\top A$ 分佈就相同；對任何正交矩陣 $Q$，$W = QA$ 都滿足 $(QA)^\top QA = A^\top A$，所以解不唯一。
+1. $z\sim\mathcal{N}(0, I)$， $zW + b\sim\mathcal{N}(b, W^\top W)$。只要 $W^\top W = A^\top A$ 分佈就相同；對任何正交矩陣 $Q$， $W = QA$ 都滿足 $(QA)^\top QA = A^\top A$，所以解不唯一。
 2. D 的參數也會沿著 `loss_g` 的梯度更新——也就是往「更容易被騙」的方向走，抵消判別器的學習，GAN 會學壞。
 3. PyTorch 的 `.grad` 是累加的。D 的梯度會包含生成器那一步留下的「讓 D 被騙」方向的梯度，與 D 自己的損失梯度相加，讓 D 的更新被污染。
 4. 均衡時 $D(x) = 1/2$ 對所有輸入成立；真樣本的交叉熵 $-\log\frac12 = \log2$，假樣本也是 $\log2$，加總為 $2\log2\approx1.386$。
