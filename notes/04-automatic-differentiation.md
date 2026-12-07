@@ -351,7 +351,7 @@ def topo_sort_dfs(node, visited, topo):
 2. $v_1 = 0, v_2 = 3, v_3 = v_1v_2 = 0, v_4 = e^{v_1} = 1, y = v_5 = v_3 + v_4 = 1$。 $\bar{v}_5 = 1$、 $\bar{v}_4 = 1$、 $\bar{v}_3 = 1$、 $\bar{v}_2 = \bar{v}_3v_1 = 0$、 $\bar{v}_1 = \bar{v}_3v_2 + \bar{v}_4e^{v_1} = 3 + 1 = 4$。
 3. 梯度本身成為計算圖，可以再求導（高階導數），並可整體最佳化（融合、記憶體規劃），前向與反向共用同一套運算。
 4. $Z_{ij} = A_{0j}$， $\bar{A}_ {0j} = \sum_i\bar{Z}_ {ij}$，即對 axis 0 加總並 reshape 成 $(1, n)$。
-5. $\bar{A} = \text{broadcast\_to}(\text{reshape}(\bar{Z}, (3, 1)), (3, 4))$——每一列都是 $\bar{Z}$ 的對應元素。
+5. $\bar{A} = \text{broadcast-to}(\text{reshape}(\bar{Z}, (3, 1)), (3, 4))$——每一列都是 $\bar{Z}$ 的對應元素。
 
 </details>
 

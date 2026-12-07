@@ -255,7 +255,7 @@ $$
 | 閘門切割的順序 | 與參考答案數值不符 | 依 i, f, g, o 順序 |
 | bias 形狀 | 廣播失敗 | `(4·hidden,)`，加之前 reshape + broadcast_to |
 | batchify 的 reshape 方向 | loss 下降很慢 | 確保每欄是連續文字 |
-| 初始化 | 測試數值不符 | RNN/LSTM 權重 $\mathcal{U}(-\sqrt{k}, \sqrt{k})$， $k = 1/\text{hidden\_size}$ |
+| 初始化 | 測試數值不符 | RNN/LSTM 權重 $\mathcal{U}(-\sqrt{k}, \sqrt{k})$， $k = 1/\text{hidden-size}$ |
 
 ---
 

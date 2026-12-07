@@ -92,9 +92,9 @@ compact_strides((2, 3, 4))   # (12, 4, 1)
 對每一維的 slice `start:stop:step`：
 
 $$
-\text{new\_offset} = \text{offset} + \sum_k \text{start}_k\cdot\text{strides}_k, \quad
-\text{new\_stride}_k = \text{strides}_k\cdot\text{step}_k, \quad
-\text{new\_shape}_k = \left\lceil\frac{\text{stop}_k - \text{start}_k}{\text{step}_k}\right\rceil
+\text{new-offset} = \text{offset} + \sum_k \text{start}_k\cdot\text{strides}_k, \quad
+\text{new-stride}_k = \text{strides}_k\cdot\text{step}_k, \quad
+\text{new-shape}_k = \left\lceil\frac{\text{stop}_k - \text{start}_k}{\text{step}_k}\right\rceil
 $$
 
 （Needle 簡化版：整數索引也轉成長度 1 的 slice，維度數不變。）

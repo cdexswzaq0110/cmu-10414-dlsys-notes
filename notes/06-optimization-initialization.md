@@ -196,12 +196,12 @@ $$
 
 | 名稱 | 分布 | 參數 | 適用 |
 |---|---|---|---|
-| Xavier uniform | $\mathcal{U}(-a, a)$ | $a = \text{gain}\sqrt{\frac{6}{\text{fan\_in} + \text{fan\_out}}}$ | tanh / sigmoid / 線性 |
-| Xavier normal | $\mathcal{N}(0, \text{std}^2)$ | $\text{std} = \text{gain}\sqrt{\frac{2}{\text{fan\_in}+\text{fan\_out}}}$ | 同上 |
-| Kaiming uniform | $\mathcal{U}(-\text{bound}, \text{bound})$ | $\text{bound} = \text{gain}\sqrt{\frac{3}{\text{fan\_in}}}$，ReLU 時 $\text{gain} = \sqrt{2}$ | ReLU |
-| Kaiming normal | $\mathcal{N}(0, \text{std}^2)$ | $\text{std} = \frac{\text{gain}}{\sqrt{\text{fan\_in}}}$ | ReLU |
+| Xavier uniform | $\mathcal{U}(-a, a)$ | $a = \text{gain}\sqrt{\frac{6}{\text{fan-in} + \text{fan-out}}}$ | tanh / sigmoid / 線性 |
+| Xavier normal | $\mathcal{N}(0, \text{std}^2)$ | $\text{std} = \text{gain}\sqrt{\frac{2}{\text{fan-in}+\text{fan-out}}}$ | 同上 |
+| Kaiming uniform | $\mathcal{U}(-\text{bound}, \text{bound})$ | $\text{bound} = \text{gain}\sqrt{\frac{3}{\text{fan-in}}}$，ReLU 時 $\text{gain} = \sqrt{2}$ | ReLU |
+| Kaiming normal | $\mathcal{N}(0, \text{std}^2)$ | $\text{std} = \frac{\text{gain}}{\sqrt{\text{fan-in}}}$ | ReLU |
 
-（均勻分布 $\mathcal{U}(-a, a)$ 的變異數是 $a^2/3$，所以 Kaiming uniform 的 $\text{bound}^2/3 = 2/\text{fan\_in}$ ✅。）
+（均勻分布 $\mathcal{U}(-a, a)$ 的變異數是 $a^2/3$，所以 Kaiming uniform 的 $\text{bound}^2/3 = 2/\text{fan-in}$ ✅。）
 
 ### 3.5 權重在訓練中「動得很少」
 
@@ -254,7 +254,7 @@ HW2 的檢查重點：
 
 1. 為什麼全零初始化會讓網路學不動？
 2. 若激活函數是恆等函數（線性網路），保持變異數不變的 $\sigma^2$ 是多少？
-3. Kaiming uniform 的 bound 為什麼是 $\sqrt{6/\text{fan\_in}}$（gain=√2 時）？
+3. Kaiming uniform 的 bound 為什麼是 $\sqrt{6/\text{fan-in}}$（gain=√2 時）？
 4. Adam 的偏差修正解決了什麼問題？若不修正，前幾步會怎樣？
 5. 二次函數 $f(\theta) = \frac{1}{2}\theta^\top P\theta$， $P = \text{diag}(100, 1)$，梯度下降的學習率上限大約是多少？
 
@@ -263,7 +263,7 @@ HW2 的檢查重點：
 
 1. 所有神經元的輸出與梯度完全相同，更新後仍相同，等價於只有一個神經元（ReLU 時甚至梯度全為 0）。
 2. 沒有 ReLU 砍掉一半， $n\sigma^2 = 1 \Rightarrow \sigma^2 = 1/n$。
-3. $\text{bound} = \sqrt{2}\cdot\sqrt{3/\text{fan\_in}} = \sqrt{6/\text{fan\_in}}$；均勻分布變異數 $\text{bound}^2/3 = 2/\text{fan\_in}$，與 Kaiming normal 相同。
+3. $\text{bound} = \sqrt{2}\cdot\sqrt{3/\text{fan-in}} = \sqrt{6/\text{fan-in}}$；均勻分布變異數 $\text{bound}^2/3 = 2/\text{fan-in}$，與 Kaiming normal 相同。
 4. $u_0 = v_0 = 0$ 使前幾步的動量估計偏向 0。不修正時， $v$ 偏小會讓 $\hat{u}/\sqrt{v}$ 的比例失真（兩者偏差程度不同， $\beta_2$ 更接近 1 使 $v$ 偏差更嚴重），可能導致初期步伐過大。
 5. 更新 $\theta \leftarrow (I - \alpha P)\theta$，收斂需 $|1 - \alpha\lambda_i| \lt  1$，即 $\alpha \lt  2/\lambda_{\max} = 0.02$；此時平坦方向每步只縮小 $1 - 0.02 = 0.98$，收斂很慢。
 

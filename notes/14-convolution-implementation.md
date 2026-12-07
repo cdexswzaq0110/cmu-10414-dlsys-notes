@@ -232,7 +232,7 @@ $$
 **HW4 的 `Flip(axes)` 運算**：沿指定軸反轉。可以用 strides 實作——把該軸的 stride 取負號、offset 移到該軸最後一個元素：
 
 $$
-\text{new\_stride}_k = -\text{stride}_k, \qquad \text{new\_offset} = \text{offset} + (\text{shape}_k - 1)\cdot\text{stride}_k
+\text{new-stride}_k = -\text{stride}_k, \qquad \text{new-offset} = \text{offset} + (\text{shape}_k - 1)\cdot\text{stride}_k
 $$
 
 再 `compact()`。Flip 的梯度就是對 out_grad 再 flip 一次（它是自己的反函數）。
